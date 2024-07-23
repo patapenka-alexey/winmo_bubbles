@@ -5,7 +5,7 @@ Linux x64        | ![Linux x64](https://img.shields.io/bitbucket/pipelines/grott
 
 A copy of one of the best games for the Windows Mobile platform in match3 style - Crazy Bubbles from Pocket Mind company.
 
-![](http://hpc.ru/soft/data/9005/crazybub.gif)
+![](CRAZY_BUBBLES_v1.2.gif)
 
 **Dependencies**
 cmake 3.16
