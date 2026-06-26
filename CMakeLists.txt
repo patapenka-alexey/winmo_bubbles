@@ -3,6 +3,8 @@ cmake_minimum_required(VERSION 3.16)
 option(BUILD_DOC_OPTION "Build Docs" OFF)
 option(BUILD_INSTALLER_OPTION "Build installer" OFF)
 
+set(VIDEO_WAYLAND OFF CACHE BOOL "" FORCE)
+
 if(NOT UNIX AND NOT WIN32 AND NOT ANDROID)
     message(FATAL_ERROR "Unsupported operation system detected")
 endif()
