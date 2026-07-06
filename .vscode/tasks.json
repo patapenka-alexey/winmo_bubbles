@@ -17,6 +17,21 @@
             "problemMatcher": []
         },
         {
+            "label": "Create build folder",
+            "type": "shell",
+            "detail": "Creates the build directory",
+            "linux": {
+                "command": "mkdir",
+                "args": ["-p", "${workspaceFolder}/build"]
+            },
+            "windows": {
+                "command": "cmd",
+                "args": ["/c", "if not exist \"${workspaceFolder}\\build\" mkdir \"${workspaceFolder}\\build\""]
+            },
+            "problemMatcher": [],
+            "dependsOn": ["CLEAN folder"]
+        },
+        {
             "label": "Configure CMake build",
             "type": "shell",
             "detail": "Calls CMake configure action",
@@ -46,7 +61,7 @@
                 "cwd": "${workspaceFolder}/build"
             },
             "problemMatcher": [],
-            "dependsOn": ["CLEAN folder", "Init Submodules"]
+            "dependsOn": ["Create build folder", "Init Submodules"]
         },
         {
             "label": "Build",
