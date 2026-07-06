@@ -1070,23 +1070,19 @@ std::string engine_impl::initialize()
 // }
 #endif
 #ifdef _WIN32
-    screen_height = h;
-    screen_width = w; //1.116
+    screen_height = h / 2;
+    screen_width = w / 2;
     if (w > h) {
         scale = grottans::mat2x3::scale(screen_height / (double)screen_width, 1.f);
     } else {
         scale = grottans::mat2x3::scale(1.f, screen_width / (double)screen_height);
-        //scale = grottans::mat2x3::scale(1.f, 1.f);
     }
 
-    // app works better in fullscreen mode on Windows
     window = SDL_CreateWindow("WinMo Bubbles",
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, screen_width, screen_height,
         ::SDL_WINDOW_OPENGL);
         //    | SDL_WINDOW_BORDERLESS //without title
         //    | SDL_WINDOW_FULLSCREEN); //240x268);
-//    screen_height = h / 2;
-//    screen_width = screen_height / 1.096;
 #endif
 #ifdef __ANDROID__
     screen_height = h;
