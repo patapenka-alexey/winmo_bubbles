@@ -1,0 +1,76 @@
+name: Linux Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            pkg-config \
+            libx11-dev \
+            libxext-dev \
+            libgl1-mesa-dev \
+            libegl1-mesa-dev \
+            libgles2-mesa-dev \
+            libasound2-dev \
+            libpulse-dev \
+            libxcursor-dev \
+            libxi-dev \
+            libxrandr-dev \
+            libxinerama-dev \
+            libxxf86vm-dev \
+            libxss-dev \
+            libdbus-1-dev \
+            libudev-dev \
+            libibus-1.0-dev \
+            fcitx-libs-dev \
+            libdrm-dev \
+            libgbm-dev
+
+      - name: Configure
+        run: |
+          mkdir build
+          cd build
+          cmake .. -DCMAKE_BUILD_TYPE=Release -DBUILD_INSTALLER_OPTION=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Package
+        run: cmake --build build --parallel --target installer-unix-ALL
+
+      - name: Rename artifact
+        id: version
+        run: |
+          MAJOR=$(grep VERSION_MAJOR version/version.txt | awk '{print $2}')
+          MINOR=$(grep VERSION_MINOR version/version.txt | awk '{print $2}')
+          PATCH=$(grep VERSION_PATCH version/version.txt | awk '{print $2}')
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          VERSION="${MAJOR}.${MINOR}.${PATCH}-${SHORT_SHA}"
+          mv build/installer_unix/output/WinMoBubbles.zip "build/installer_unix/output/WinMoBubbles-${VERSION}.zip"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WinMoBubbles-${{ steps.version.outputs.version }}
+          path: build/installer_unix/output/WinMoBubbles-${{ steps.version.outputs.version }}.zip
+          retention-days: 3
+
+      - name: Upload to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/installer_unix/output/WinMoBubbles-${{ steps.version.outputs.version }}.zip

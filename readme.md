@@ -1,30 +1,33 @@
-Build Platform   | Status
----------------- | ----------------------
-MSVC 2019 x64    | [![Build status](https://ci.appveyor.com/api/projects/status/cmh2qiowtm3man71?svg=true)](https://ci.appveyor.com/project/grottansbarn/winmo-bubbles)
-Linux x64        | ![Linux x64](https://img.shields.io/bitbucket/pipelines/grottansbarn/winmo_bubbles.svg?style=flat-square)
+# WinMoBubbles
 
-A copy of one of the best games for the Windows Mobile platform in match3 style - Crazy Bubbles from Pocket Mind company.
+A copy of one of the best games for the Windows Mobile platform in match-3 style — Crazy Bubbles from Pocket Mind company.
 
 ![](CRAZY_BUBBLES_v1.2.gif)
 
-**Dependencies**
-cmake 3.16
+## Build Status
 
-**Windows:**
-WiX Toolset 3.11 
+| Build Platform   | Status                                                                                                                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MSVC 2022 x64    | [![Windows Build](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/windows-build.yml/badge.svg)](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/windows-build.yml) |
+| Linux x64        | [![Linux Build](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/linux-build.yml/badge.svg)](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/linux-build.yml)       |
 
-**Build**
+## Dependencies
 
-- mkdir build
+- CMake 3.16+
+- **Windows:** WiX Toolset 3.11+
 
-- cd build
+## Build
 
-- cmake ..
+```bash
+mkdir build && cd build
+cmake ..                                     # Linux
+cmake .. -G "Visual Studio 17 2022"          # Windows
+cmake --build . --config Release --parallel
+```
 
-- cmake .. -G "Visual Studio 16 2019" (on Windows)
+### Packaging
 
-- cmake --build . --config Release -j6
-
-- cmake --build . --config Release -j6 --target installer-unix-ALL
-
-- cmake --build . --config Release -j6 --target installer-win-ALL (on Windows)
+```bash
+cmake --build . --config Release --parallel --target installer-unix-ALL  # Linux (.zip)
+cmake --build . --config Release --parallel --target installer-win-ALL   # Windows (.msi)
+```
