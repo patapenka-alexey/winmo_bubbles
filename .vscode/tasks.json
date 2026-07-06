@@ -4,6 +4,19 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "Init Submodules",
+            "type": "shell",
+            "detail": "Initializes and updates git submodules",
+            "command": "git",
+            "args": [
+                "submodule",
+                "update",
+                "--init",
+                "--recursive"
+            ],
+            "problemMatcher": []
+        },
+        {
             "label": "Configure CMake build",
             "type": "shell",
             "detail": "Calls CMake configure action",
@@ -33,7 +46,7 @@
                 "cwd": "${workspaceFolder}/build"
             },
             "problemMatcher": [],
-            "dependsOn": ["CLEAN folder"]
+            "dependsOn": ["CLEAN folder", "Init Submodules"]
         },
         {
             "label": "Build",
@@ -44,7 +57,7 @@
                 "--build", "${workspaceFolder}/build/",
                 "--target", "${input:Target}",
                 "--config", "${config:build.type}",
-                "-j4"
+                "--parallel"
             ],
             "options": {
                 "cwd": "${workspaceFolder}/build"

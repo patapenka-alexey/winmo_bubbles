@@ -1,0 +1,4 @@
+[submodule "thirdparty/SDL2-2.0.16"]
+	path = thirdparty/SDL2-2.0.16
+	url = https://github.com/libsdl-org/SDL.git
+	branch = release-2.0.16

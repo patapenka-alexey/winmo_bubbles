@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.10...3.31 FATAL_ERROR)
 
 option(BUILD_DOC_OPTION "Build Docs" OFF)
 option(BUILD_INSTALLER_OPTION "Build installer" OFF)
