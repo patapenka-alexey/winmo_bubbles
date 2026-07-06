@@ -44,12 +44,12 @@ void game::run(){
     start = timer.now();
     while (engine->loop) {
         time_point end_last_frame = timer.now();
+        g_frame_delta = std::chrono::duration_cast<milli_sec>(end_last_frame - start);
 
         engine->current_state->handle_events();
         engine->current_state->update();
         engine->current_state->draw();
 
-        g_frame_delta = std::chrono::duration_cast<milli_sec>(end_last_frame - start);
         if (g_frame_delta.count() < FRAME_TIME) { //~60fps
             std::this_thread::yield();
         }
