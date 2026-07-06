@@ -98,6 +98,7 @@
   <WixVariable Id="WixUIBannerBmp" Value="$(var.ResourcesDir)bannerbmp.bmp" />
   <WixVariable Id="WixUIDialogBmp" Value="$(var.ResourcesDir)dialogbmp.bmp" />
   <WixVariable Id="WixUILicenseRtf" Overridable="yes" Value="$(var.ResourcesDir)License.rtf"/>
+  <WixVariable Id="WixUIInfoBmp" Value="$(var.ResourcesDir)BackgroundImage.bmp" />
   <UIRef Id="WixUI_FeatureTree"/>
 
   </Product>

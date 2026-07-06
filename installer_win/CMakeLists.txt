@@ -9,7 +9,7 @@ project(installer_win VERSION ${PROJECT_VERSION})
 set(WIX_INSTALLER_PLATFORM_NAME "WIN")
 
 set(CMAKE_CURRENT_BINARY_DIR ${PROJECT_BINARY_DIR}/output)
-set(RESOURCES_DIR ${CMAKE_CURRENT_LIST_DIR}/Resources/)
+set(RESOURCES_DIR ${CMAKE_CURRENT_BINARY_DIR}/Resources/)
 
 message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
 
@@ -17,6 +17,8 @@ configure_file(${PROJECT_SOURCE_DIR}/Variables.wxi ${CMAKE_CURRENT_BINARY_DIR}/V
 configure_file(${PROJECT_SOURCE_DIR}/Product.wxs ${CMAKE_CURRENT_BINARY_DIR}/ProductOut.wxs @ONLY)
 configure_file(${PROJECT_SOURCE_DIR}/Product.wxi ${CMAKE_CURRENT_BINARY_DIR}/ProductOut.wxi @ONLY)
 configure_file(${PROJECT_SOURCE_DIR}/Features.wxi ${CMAKE_CURRENT_BINARY_DIR}/FeaturesOut.wxi @ONLY)
+
+file(COPY ${CMAKE_CURRENT_LIST_DIR}/Resources/ DESTINATION ${RESOURCES_DIR})
 
 add_custom_target(installer)
 
