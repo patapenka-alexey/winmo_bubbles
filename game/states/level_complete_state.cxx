@@ -87,26 +87,25 @@ void level_complete_state::handle_events()
     case grottans::event::mouse_left_released: {
         if (g_MODE == MODE::classic) {
             ///go to classic_mode new level
-            engine->switch_to_state_and_resume(engine->states[1]);
+            engine->switch_to_state_and_resume(engine->get_state(grottans::state_id::classic));
         } else {
             ///go to extreme_mode new level
-            engine->switch_to_state_and_resume(engine->states[2]);
+            engine->switch_to_state_and_resume(engine->get_state(grottans::state_id::extreme));
         }
         break;
     }
     case grottans::event::start_released: {
         if (g_MODE == MODE::classic) {
             ///go to classic_mode new level
-            engine->switch_to_state_and_resume(engine->states[1]);
+            engine->switch_to_state_and_resume(engine->get_state(grottans::state_id::classic));
         } else {
             ///go to extreme_mode new level
-            engine->switch_to_state_and_resume(engine->states[2]);
+            engine->switch_to_state_and_resume(engine->get_state(grottans::state_id::extreme));
         }
         break;
     }
     case grottans::event::escape_released: {
-        //go to the select_game_mode
-        engine->switch_to_state_and_resume(engine->states[0]);
+        engine->switch_to_state_and_resume(engine->get_state(grottans::state_id::select_mode));
         break;
     }
     default:

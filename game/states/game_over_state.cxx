@@ -116,12 +116,12 @@ void game_over_state::handle_events()
     }
     case grottans::event::mouse_left_released: {
         ///go to select_mode_state
-        engine->switch_to_state_and_resume(engine->states[0]);
+        engine->switch_to_state_and_resume(engine->get_state(grottans::state_id::select_mode));
         break;
     }
     case grottans::event::start_released: {
         ///go to select_mode_state
-        engine->switch_to_state_and_resume(engine->states[0]);
+        engine->switch_to_state_and_resume(engine->get_state(grottans::state_id::select_mode));
         break;
     }
     default:

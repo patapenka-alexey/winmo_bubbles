@@ -23,15 +23,14 @@ game::game(){
     }
     ini_handl->load_settings_from_section("Original");
 
-    //loading states in the engine (simple state-machine)
-    //using this index we can switch the states among themselves
-    engine->push_state_and_init(select_mode_state::instance()); //0
-    engine->push_state_and_init(classic_state::instance()); //1
-    engine->push_state_and_init(extreme_state::instance()); //2
-    engine->push_state_and_init(level_complete_state::instance()); //3
-    engine->push_state_and_init(game_over_state::instance()); //4
-    //set a first current state
-    engine->current_state = engine->states[0];
+    //loading states in the engine (enum + lazy-init factory)
+    engine->register_state(grottans::state_id::select_mode, select_mode_state::instance());
+    engine->register_state(grottans::state_id::classic, classic_state::instance());
+    engine->register_state(grottans::state_id::extreme, extreme_state::instance());
+    engine->register_state(grottans::state_id::level_complete, level_complete_state::instance());
+    engine->register_state(grottans::state_id::game_over, game_over_state::instance());
+    //set a first current state (lazy-inits on first get_state call)
+    engine->current_state = engine->get_state(grottans::state_id::select_mode);
 }
 
 game::~game(){

@@ -463,9 +463,12 @@ public:
     void switch_to_state_and_resume(game_state*);
     void push_state_and_init(game_state* state);
     void clear_states();
-    void swap_last_two_states();
+
     void change_state(game_state* state);
     void pop_state();
+
+    void register_state(state_id, game_state*);
+    game_state* get_state(state_id);
 
     bool is_mouse_clicked_in_coord(const float& lx, const float& rx, const float& ly, const float& ry);
 
@@ -975,10 +978,11 @@ void engine_impl::swap_buffers()
 ///
 void engine_impl::uninitialize()
 {
-    //cleaning stack if the states
-    while (!states.empty()) {
-        states.back()->cleanup();
-        states.pop_back();
+    for (size_t i = 0; i < states.size(); i++) {
+        if (states[i] && states_initialized[i]) {
+            states[i]->cleanup();
+            states_initialized[i] = false;
+        }
     }
 
     SDL_GL_DeleteContext(gl_context);
@@ -1467,37 +1471,75 @@ void engine_impl::switch_to_state_and_resume(game_state* state)
 
 void engine_impl::change_state(game_state* state)
 {
-    // cleanup the current state
-    if (!states.empty()) {
-        states.back()->cleanup();
-        states.pop_back();
+    for (int i = states.size() - 1; i >= 0; i--) {
+        if (states[i] != nullptr) {
+            if (states_initialized[i]) {
+                states[i]->cleanup();
+                states_initialized[i] = false;
+            }
+            states[i] = nullptr;
+            break;
+        }
     }
 
-    // store and init the new state
-    states.push_back(state);
-    states.back()->init(this);
+    for (size_t i = 0; i < states.size(); i++) {
+        if (states[i] == nullptr) {
+            states[i] = state;
+            states[i]->init(this);
+            states_initialized[i] = true;
+            return;
+        }
+    }
 }
 
 void engine_impl::push_state_and_init(game_state* state)
 {
-    // store and init the new state
-    states.push_back(state);
-    states.back()->init(this);
+    for (size_t i = 0; i < states.size(); i++) {
+        if (states[i] == nullptr) {
+            states[i] = state;
+            states[i]->init(this);
+            states_initialized[i] = true;
+            return;
+        }
+    }
 }
 
 void engine_impl::pop_state()
 {
-    // cleanup the current state
-    if (!states.empty()) {
-
-        states.back()->cleanup();
-        states.pop_back();
+    for (int i = states.size() - 1; i >= 0; i--) {
+        if (states[i] != nullptr) {
+            if (states_initialized[i]) {
+                states[i]->cleanup();
+                states_initialized[i] = false;
+            }
+            states[i] = nullptr;
+            // resume previous state
+            for (int j = i - 1; j >= 0; j--) {
+                if (states[j] != nullptr) {
+                    states[j]->resume();
+                    break;
+                }
+            }
+            return;
+        }
     }
+}
 
-    // resume previous state
-    if (!states.empty()) {
-        states.back()->resume();
+void engine_impl::register_state(state_id id, game_state* state)
+{
+    size_t idx = static_cast<size_t>(id);
+    states[idx] = state;
+    states_initialized[idx] = false;
+}
+
+game_state* engine_impl::get_state(state_id id)
+{
+    size_t idx = static_cast<size_t>(id);
+    if (!states_initialized[idx]) {
+        states[idx]->init(this);
+        states_initialized[idx] = true;
     }
+    return states[idx];
 }
 
 bool engine_impl::is_mouse_clicked_in_coord(const float& lx, const float& rx, const float& ly, const float& ry)
@@ -1521,26 +1563,13 @@ engine_impl::~engine_impl()
 
 void engine_impl::clear_states()
 {
-    if (std::size(states)) {
-        states.clear();
+    for (size_t i = 0; i < states.size(); i++) {
+        if (states[i] && states_initialized[i]) {
+            states[i]->cleanup();
+            states_initialized[i] = false;
+        }
+        states[i] = nullptr;
     }
-}
-
-void engine_impl::swap_last_two_states()
-{
-    if (std::size(states) < 2) {
-        std::cerr << "states size < 2. could not swap";
-    }
-
-    // cleanup the current state
-    if (!states.empty()) {
-        states.back()->cleanup();
-    }
-
-    // store and resume the previous state
-    std::iter_swap(states.rbegin() + 1, states.rbegin());
-
-    states.back()->resume();
 }
 
 game_state::~game_state() {}

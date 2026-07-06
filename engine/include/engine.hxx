@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <iosfwd>
 #include <iostream>
 #include <memory>
@@ -132,6 +133,14 @@ struct triangle {
 
 std::istream& operator>>(std::istream& is, triangle&);
 
+enum class state_id {
+    select_mode,
+    classic,
+    extreme,
+    level_complete,
+    game_over
+};
+
 class game_state;
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -150,9 +159,12 @@ public:
 
     virtual void switch_to_state_and_resume(game_state*) = 0;
     virtual void change_state(game_state*) = 0;
-    virtual void push_state_and_init(game_state*) = 0;
+    virtual void push_state_and_init(game_state* state) = 0;
     virtual void pop_state() = 0;
     virtual void clear_states() = 0;
+
+    virtual void register_state(state_id, game_state*) = 0;
+    virtual game_state* get_state(state_id) = 0;
     //virtual void swap_last_two_states() = 0;
 
     virtual texture* create_texture(const std::string&) = 0;
@@ -190,7 +202,8 @@ public:
     mouse_pos mouse_coord_pressed;
     mouse_pos mouse_coord_released;
 
-    std::vector<game_state*> states;
+    std::array<game_state*, 5> states = {};
+    std::array<bool, 5> states_initialized = {};
     game_state* current_state;
 
     bool loop;
