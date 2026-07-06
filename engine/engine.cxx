@@ -1320,7 +1320,7 @@ std::string engine_impl::initialize()
 
                 // printing all and selecting audio DRIVER
                 const int num_audio_drivers = SDL_GetNumAudioDrivers();
-                const char* selected_audio_driver = nullptr;
+                std::string selected_audio_driver;
                 std::vector<std::string> vec_audio_drivers;
 
                 std::cout << "Audio drivers (" << num_audio_drivers << "):" << std::endl;
@@ -1331,8 +1331,6 @@ std::string engine_impl::initialize()
                 }
                 std::cout << std::flush;
 
-                // TODO on windows 10 only DirectSound - works for me
-
                 for (auto x : vec_audio_drivers) {
                     if (0 != SDL_AudioInit(x.c_str())) {
                         std::cout << "\tCan't init SDL Audio with driver: " << x << std::endl << std::flush;
@@ -1341,21 +1339,16 @@ std::string engine_impl::initialize()
                         std::cout << "SDL Audio system is initialized with driver: " << x << std::endl << std::flush;
                     }
 
-                    // due to unknown reason selected_audio_device become "" after exit from loop 
-                    selected_audio_driver = x.c_str();
+                    selected_audio_driver = x;
 
-                    if (0 == strncmp(OS, "Windows", 5) && x == "winmm") {
+                    if (0 == strncmp(OS, "Windows", 7) && x == "winmm") {
                         break;
                     }
                     
-                    if ((0 == strncmp(OS, "Linux", 5) || 0 == strncmp(OS, "Android", 7)) && 0 == strncmp(selected_audio_driver, "pulseaudio", 10)) {
+                    if ((0 == strncmp(OS, "Linux", 5) || 0 == strncmp(OS, "Android", 7)) &&
+                        (x == "pulseaudio" || x == "alsa")) {
                         break;
                     }
-                    //else {
-                        // any other OS
-                        //selected_audio_driver = SDL_GetAudioDriver(1);
-                        //break;
-                    //}
                 }
 
                 std::cout << "Selected driver: '" << selected_audio_driver << "' for " << OS
@@ -1363,7 +1356,6 @@ std::string engine_impl::initialize()
 
                 ///////////////////////////////////////////////////////////////
 
-                // printing all and selecting audio DEVICE
                 const char* default_audio_device_name = nullptr;
 
                 const int num_audio_devices = SDL_GetNumAudioDevices(SDL_FALSE);
@@ -1376,34 +1368,41 @@ std::string engine_impl::initialize()
                 }
                 std::cout << std::flush;
 
-#ifdef _WIN32   // on Windows better start from the begining of the list
-               for (int i = 0; i <= num_audio_devices - 1; ++i) {
-#else           // on UNIX better start from the end of the list
-                // for (int i = num_audio_devices - 1; i >= 0; --i) {
-                for (int i = 0; i <= num_audio_devices - 1; ++i) {
-#endif
-                    // set the audio device number num_audio_devices..0
-                    default_audio_device_name = SDL_GetAudioDeviceName(i, SDL_FALSE);
-                    audio_device = SDL_OpenAudioDevice(default_audio_device_name, 0, &audio_device_spec,
-                        &audio_device_spec, SDL_AUDIO_ALLOW_ANY_CHANGE);
+                audio_device = SDL_OpenAudioDevice(nullptr, 0, &audio_device_spec,
+                    &audio_device_spec, SDL_AUDIO_ALLOW_ANY_CHANGE);
 
-                    if (audio_device == 0) {
-                        std::cerr << "\t\tfailed open audio device - " << SDL_GetError() << std::endl;
-                        //throw std::runtime_error("\naudio failed");
-                        continue;
-                    }
-                    else {
-                        std::cout << "Selected audio device: " << default_audio_device_name 
-                            << std::endl
-                            << "\tfreq:     "  << audio_device_spec.freq << '\n'
-                            << "\tformat:   "  << get_sound_format_name(audio_device_spec.format) << '\n'
-                            << "\tchannels: "  << static_cast<uint32_t>(audio_device_spec.channels) << '\n'
-                            << "\tsamples:  "  << audio_device_spec.samples << '\n'
-                            << std::flush;
+                if (audio_device != 0) {
+                    std::cout << "Selected audio device: default" 
+                        << std::endl
+                        << "\tfreq:     "  << audio_device_spec.freq << '\n'
+                        << "\tformat:   "  << get_sound_format_name(audio_device_spec.format) << '\n'
+                        << "\tchannels: "  << static_cast<uint32_t>(audio_device_spec.channels) << '\n'
+                        << "\tsamples:  "  << audio_device_spec.samples << '\n'
+                        << std::flush;
+                    SDL_PauseAudioDevice(audio_device, SDL_FALSE);
+                } else {
+                    std::cerr << "Failed to open default audio device: " << SDL_GetError() << std::endl;
+                    for (int i = 0; i < num_audio_devices; ++i) {
+                        default_audio_device_name = SDL_GetAudioDeviceName(i, SDL_FALSE);
+                        audio_device = SDL_OpenAudioDevice(default_audio_device_name, 0, &audio_device_spec,
+                            &audio_device_spec, SDL_AUDIO_ALLOW_ANY_CHANGE);
 
-                        // unpause device
-                        SDL_PauseAudioDevice(i, SDL_FALSE);
-                        break;
+                        if (audio_device == 0) {
+                            std::cerr << "\t\tfailed open audio device - " << SDL_GetError() << std::endl;
+                            continue;
+                        }
+                        else {
+                            std::cout << "Selected audio device: " << default_audio_device_name 
+                                << std::endl
+                                << "\tfreq:     "  << audio_device_spec.freq << '\n'
+                                << "\tformat:   "  << get_sound_format_name(audio_device_spec.format) << '\n'
+                                << "\tchannels: "  << static_cast<uint32_t>(audio_device_spec.channels) << '\n'
+                                << "\tsamples:  "  << audio_device_spec.samples << '\n'
+                                << std::flush;
+
+                            SDL_PauseAudioDevice(audio_device, SDL_FALSE);
+                            break;
+                        }
                     }
                 }
 
