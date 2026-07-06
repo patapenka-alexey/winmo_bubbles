@@ -158,10 +158,6 @@ public:
     virtual void enable_mouse_moution_event() = 0;
 
     virtual void switch_to_state_and_resume(game_state*) = 0;
-    virtual void change_state(game_state*) = 0;
-    virtual void push_state_and_init(game_state* state) = 0;
-    virtual void pop_state() = 0;
-    virtual void clear_states() = 0;
 
     virtual void register_state(state_id, game_state*) = 0;
     virtual game_state* get_state(state_id) = 0;
@@ -177,11 +173,6 @@ public:
 
     virtual std::stringstream load_txt_and_filter_comments(std::string_view file) = 0;
 
-    virtual void render_triangle(const triangle&) = 0;
-    virtual void render(const tri0&, const color&) = 0;
-    virtual void render(const tri1&) = 0;
-    virtual void render(const tri2&, texture*) = 0;
-    virtual void render(const tri2&, texture*, const mat2x3&) = 0;
     virtual void render(const vertex_buffer&, texture*, const mat2x3&) = 0;
 
     virtual void set_window_title(const char*) = 0;

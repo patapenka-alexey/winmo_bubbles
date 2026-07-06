@@ -26,9 +26,6 @@ if (UNIX)
         utils
         SDL2
         SDL2main
-        # -lGL
-        EGL
-        GLESv2
     )
 endif()
 if (ANDROID)
@@ -37,9 +34,6 @@ if (ANDROID)
         SDL2
         SDL2main
         -ldl
-        # -lGL
-        EGL
-        GLESv2
         android
         OpenSLES
     )
@@ -48,7 +42,6 @@ if (WIN32)
     set(ENGINE_LINK_LIBS
         SDL2
         SDL2main
-        opengl32
     )
 endif()
 
