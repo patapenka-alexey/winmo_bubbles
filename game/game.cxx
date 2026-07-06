@@ -43,16 +43,18 @@ void game::run(){
     //main loop
     start = timer.now();
     while (engine->loop) {
-        time_point end_last_frame = timer.now();
-        g_frame_delta = std::chrono::duration_cast<milli_sec>(end_last_frame - start);
+        time_point now = timer.now();
+        g_frame_delta = std::chrono::duration_cast<milli_sec>(now - start);
+        start = now;
 
         engine->current_state->handle_events();
         engine->current_state->update();
         engine->current_state->draw();
 
-        if (g_frame_delta.count() < FRAME_TIME) { //~60fps
-            std::this_thread::yield();
+        now = timer.now();
+        milli_sec elapsed = std::chrono::duration_cast<milli_sec>(now - start);
+        if (elapsed.count() < FRAME_TIME) { //~60fps
+            std::this_thread::sleep_for(milli_sec(FRAME_TIME - elapsed.count()));
         }
-        start = end_last_frame;
     }
 }
