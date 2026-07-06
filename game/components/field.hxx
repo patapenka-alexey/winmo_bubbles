@@ -70,7 +70,6 @@ struct field {
     grottans::mouse_pos get_mouse_ij();
 
     bool can_select(const size_t&, const size_t&);
-    bool select_around(const size_t&, const size_t&);
     size_t select_around_bomb(const size_t& i, const size_t& j);
     size_t selecting_to_disappearing();
 

@@ -6,4 +6,3 @@
 - [ ] Windows installer improvements:
   - [ ] Ask user about overwriting config file
 - [ ] Create settings handler class (parse ini file, store all settings, provide on request)
-- [ ] Update selecting mechanism using a recursive solution

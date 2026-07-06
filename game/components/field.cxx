@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <fstream>
+#include <queue>
 #include <sstream>
 
 #include "../global_variables.hxx"
@@ -218,50 +219,6 @@ bool field::can_select(const size_t& i, const size_t& j)
     return result; // if block can be select
 }
 
-bool field::select_around(const size_t& i, const size_t& j)
-{
-    // i - line, j - row
-    bool result = false; /// if block can be select
-
-    if (gems[i][j]->color == palette::black) {
-        gems[i][j]->selected = false;
-        return result;
-    }
-    // gorizontal search
-    if (j < 9) { // search right
-        if (gems[i][j + 1]->color == gems[i][j]->color && gems[i][j + 1]->visible == true) {
-            result = true;
-            gems[i][j + 1]->selected = true;
-            gems[i][j + 1]->state = block_state::disappearing;
-        }
-    }
-
-    if (j > 0) { // search left
-        if (gems[i][j - 1]->color == gems[i][j]->color && gems[i][j - 1]->visible == true) {
-            result = true;
-            gems[i][j - 1]->selected = true;
-            gems[i][j - 1]->state = block_state::disappearing;
-        }
-    }
-    // vertical search
-    if (i < 9) { // search down
-        if (gems[i + 1][j]->color == gems[i][j]->color && gems[i + 1][j]->visible == true) {
-            result = true;
-            gems[i + 1][j]->selected = true;
-            gems[i + 1][j]->state = block_state::disappearing;
-        }
-    }
-    if (i > 0) { // search up
-        if (gems[i - 1][j]->color == gems[i][j]->color && gems[i - 1][j]->visible == true) {
-            result = true;
-            gems[i - 1][j]->selected = true;
-            gems[i - 1][j]->state = block_state::disappearing;
-        }
-    }
-
-    return result;
-}
-
 size_t field::select_around_bomb(const size_t& i, const size_t& j)
 {
     size_t result = 1;
@@ -314,22 +271,53 @@ size_t field::select_around_bomb(const size_t& i, const size_t& j)
 
 size_t field::selecting_to_disappearing()
 {
-    size_t number_of_selected_blocks = 0;
+    std::queue<std::pair<size_t, size_t>> q;
 
-    for (size_t k = 0; k < width * 2; k++) { //k - needs for check all field in case of 'snake' line
-        for (size_t i = 0; i < width; i++) {
-            for (size_t j = 0; j < height; j++) {
-
-                if (gems[i][j]->selected) {
-                    select_around(i, j);
-                }
+    for (size_t i = 0; i < width; i++) {
+        for (size_t j = 0; j < height; j++) {
+            if (gems[i][j]->selected) {
+                q.push({i, j});
             }
         }
     }
-    // counting number_of_selected_blocks
+
+    while (!q.empty()) {
+        auto [ci, cj] = q.front();
+        q.pop();
+
+        gems[ci][cj]->state = block_state::disappearing;
+
+        palette color = gems[ci][cj]->color;
+
+        if (cj > 0 && !gems[ci][cj - 1]->selected &&
+            gems[ci][cj - 1]->color == color && gems[ci][cj - 1]->visible) {
+            gems[ci][cj - 1]->selected = true;
+            gems[ci][cj - 1]->state = block_state::disappearing;
+            q.push({ci, cj - 1});
+        }
+        if (cj < (width - 1) && !gems[ci][cj + 1]->selected &&
+            gems[ci][cj + 1]->color == color && gems[ci][cj + 1]->visible) {
+            gems[ci][cj + 1]->selected = true;
+            gems[ci][cj + 1]->state = block_state::disappearing;
+            q.push({ci, cj + 1});
+        }
+        if (ci > 0 && !gems[ci - 1][cj]->selected &&
+            gems[ci - 1][cj]->color == color && gems[ci - 1][cj]->visible) {
+            gems[ci - 1][cj]->selected = true;
+            gems[ci - 1][cj]->state = block_state::disappearing;
+            q.push({ci - 1, cj});
+        }
+        if (ci < (height - 1) && !gems[ci + 1][cj]->selected &&
+            gems[ci + 1][cj]->color == color && gems[ci + 1][cj]->visible) {
+            gems[ci + 1][cj]->selected = true;
+            gems[ci + 1][cj]->state = block_state::disappearing;
+            q.push({ci + 1, cj});
+        }
+    }
+
+    size_t number_of_selected_blocks = 0;
     for (size_t i = 0; i < width; i++) {
         for (size_t j = 0; j < height; j++) {
-
             if (gems[i][j]->selected) {
                 number_of_selected_blocks++;
             }
