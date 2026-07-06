@@ -27,7 +27,9 @@ public:
 
     void play(const properties& prop) final
     {
-        SDL_ClearQueuedAudio(device);
+        if (SDL_GetQueuedAudioSize(device) > 0) {
+            SDL_ClearQueuedAudio(device);
+        }
         int status = SDL_QueueAudio(device, buffer, length);
         SDL_PauseAudioDevice(device, 0);
     }

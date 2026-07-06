@@ -1353,6 +1353,8 @@ std::string engine_impl::initialize()
                         (x == "pulseaudio" || x == "alsa")) {
                         break;
                     }
+
+                    break;
                 }
 
                 std::cout << "Selected driver: '" << selected_audio_driver << "' for " << OS
