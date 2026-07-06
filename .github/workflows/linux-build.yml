@@ -49,7 +49,7 @@ jobs:
         run: cmake --build build --parallel
 
       - name: Package
-        run: cmake --build build --parallel --target installer-unix-ALL
+        run: cmake --build build --parallel --target installer
 
       - name: Rename artifact
         id: version

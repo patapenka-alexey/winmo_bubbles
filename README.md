@@ -14,20 +14,21 @@ A copy of one of the best games for the Windows Mobile platform in match-3 style
 ## Dependencies
 
 - CMake 3.16+
-- **Windows:** WiX Toolset 3.11
+- **Windows:** WiX Toolset 3.11+
 
 ## Build
 
 ```bash
 mkdir build && cd build
-cmake ..                                         # Linux
-cmake .. -G "Visual Studio 17 2022"              # Windows
+cmake ..                                     # Linux
+cmake .. -G "Visual Studio 17 2022"          # Windows
 cmake --build . --config Release --parallel
 ```
 
 ### Packaging
 
+> **Note:** Add `-DBUILD_INSTALLER_OPTION=ON` to the `cmake ..` configure step to enable the `installer` target.
+
 ```bash
-cmake --build . --config Release --parallel --target installer-unix-ALL  # Linux (.zip)
-cmake --build . --config Release --parallel --target installer-win-ALL   # Windows (.msi)
+cmake --build . --config Release --parallel --target installer
 ```

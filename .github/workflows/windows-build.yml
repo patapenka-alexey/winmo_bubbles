@@ -22,7 +22,7 @@ jobs:
         run: cmake --build build --parallel --config Release
 
       - name: Package
-        run: cmake --build build --parallel --config Release --target installer-win-ALL
+        run: cmake --build build --parallel --config Release --target installer
 
       - name: Rename artifact
         id: version

@@ -18,7 +18,7 @@ configure_file(${PROJECT_SOURCE_DIR}/Product.wxs ${CMAKE_CURRENT_BINARY_DIR}/Pro
 configure_file(${PROJECT_SOURCE_DIR}/Product.wxi ${CMAKE_CURRENT_BINARY_DIR}/ProductOut.wxi @ONLY)
 configure_file(${PROJECT_SOURCE_DIR}/Features.wxi ${CMAKE_CURRENT_BINARY_DIR}/FeaturesOut.wxi @ONLY)
 
-add_custom_target(installer-win-ALL)
+add_custom_target(installer)
 
 message(STATUS "Installer Binary Dir = ${CMAKE_CURRENT_BINARY_DIR}")
 
@@ -46,4 +46,4 @@ add_custom_target(INSTALLER_LINK
 add_dependencies(INSTALLER_COMPILE INSTALLER_GLOB_DATA_FILES)
 add_dependencies(INSTALLER_LINK INSTALLER_COMPILE)
 
-add_dependencies(installer-win-ALL INSTALLER_GLOB_DATA_FILES INSTALLER_COMPILE INSTALLER_LINK)
+add_dependencies(installer INSTALLER_GLOB_DATA_FILES INSTALLER_COMPILE INSTALLER_LINK)

@@ -16,7 +16,7 @@ set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_PACKAGE_VERSION_MAJOR "${PROJECT_VERSION_MAJOR}")
 set(CPACK_PACKAGE_VERSION_MINOR "${PROJECT_VERSION_MINOR}")
 set(CPACK_PACKAGE_VERSION_PATCH "${PROJECT_VERSION_PATCH}")
-set(CPACK_RESOURCE_FILE_README "${CMAKE_SOURCE_DIR}/readme.md")
+set(CPACK_RESOURCE_FILE_README "${CMAKE_SOURCE_DIR}/README.md")
 set(CPACK_CMAKE_GENERATOR "Unix Makefiles")
 set(CPACK_OUTPUT_CONFIG_FILE "${CMAKE_CURRENT_BINARY_DIR}/CPackConfig.cmake")
 set(CPACK_SOURCE_OUTPUT_CONFIG_FILE "${CMAKE_CURRENT_BINARY_DIR}/CPackSourceConfig.cmake")
@@ -53,7 +53,6 @@ add_custom_target(PACKAGING # -G TBZ2
         COMMENT "-- Run CPack for UNIX package build"
 )
 
-add_custom_target(installer-unix-ALL)
+add_custom_target(installer)
 
-# add_dependencies(PACKAGING LINK_TARGET)
-add_dependencies(installer-unix-ALL PACKAGING)
+add_dependencies(installer PACKAGING)

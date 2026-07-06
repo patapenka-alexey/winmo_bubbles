@@ -63,36 +63,15 @@
             "problemMatcher": []
         },
         {
-            "label": "Installer UNIX (cpack)",
+            "label": "Installer",
             "type": "shell",
-            "detail": "Invokes Package build action",
-            "linux": {
-                "command": "cmake",
-                "args": [
-                    "--build", "${workspaceFolder}/build/",
-                    "--target", "installer-unix-ALL"
-                ],
-                "options": {
-                    "cwd": "${workspaceFolder}/build/installer_unix/output"
-                },
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Installer WIN (wix)",
-            "type": "shell",
-            "detail": "Invokes Installer build action",
-            "windows": {
-                "command": "cmake",
-                "args": [
-                    "--build", "${workspaceFolder}/build/",
-                    "--target", "installer-win-ALL",
-                    "--config", "${config:build.type}"
-                ],
-                "options": {
-                    "cwd": "${workspaceFolder}/build/installer_win/output"
-                },
-            },
+            "detail": "Invokes installer build action",
+            "command": "cmake",
+            "args": [
+                "--build", "${workspaceFolder}/build/",
+                "--target", "installer",
+                "--config", "${config:build.type}"
+            ],
             "problemMatcher": []
         },
         {
@@ -160,11 +139,12 @@
             "id": "WindowsCmakeGenerators",
             "description": "List of the Cmake Generators",
             "options": [
+                "Visual Studio 17 2022",
                 "Visual Studio 16 2019",
                 "Visual Studio 15 2017",
                 "Visual Studio 14 2015"
             ],
-            "default": "Visual Studio 16 2019"
+            "default": "Visual Studio 17 2022"
         },
         {
             "type": "pickString",
@@ -183,7 +163,7 @@
                 "game",
                 "engine",
                 "utils",
-                "PACKAGING",
+                "installer",
                 "all"
             ],
             "default": "all"

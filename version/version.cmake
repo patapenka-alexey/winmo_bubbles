@@ -21,7 +21,7 @@ else()
 
     set(OUT_VERSION_FILE "VERSION_MAJOR ${ver_major}\nVERSION_MINOR ${ver_minor}\nVERSION_PATCH ${ver_patch}")
 
-    file(WRITE "${CMAKE_CURRENT_LIST_DIR}/version/version.txt" ${OUT_VERSION_FILE})
+    file(WRITE "${CMAKE_CURRENT_LIST_DIR}/version.txt" ${OUT_VERSION_FILE})
 
     set_property(GLOBAL PROPERTY PROJECT_VERSION_MAJOR ${ver_major})
     set_property(GLOBAL PROPERTY PROJECT_VERSION_MINOR ${ver_minor})
