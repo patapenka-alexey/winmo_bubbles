@@ -1,10 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
-
-project(installer_unix VERSION ${PROJECT_VERSION})
-
 set(WIX_INSTALLER_PLATFORM_NAME "UNIX")
-
-set(CMAKE_CURRENT_BINARY_DIR ${PROJECT_BINARY_DIR}/output)
 
 set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Alexey Potapenko")
 set(CPACK_PROJECT_NAME "${PROJECT_NAME}")
@@ -26,7 +20,6 @@ set(CPACK_PACKAGING_INSTALL_PREFIX "/")
 set(CPACK_ARCHIVE_COMPONENT_INSTALL OFF)
 set(CPACK_GENERATOR "TGZ;DEB")
 
-# Debian packaging configuration
 set(CPACK_DEBIAN_PACKAGE_SECTION "games")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "libsdl2-2.0-0 (>= 2.0.16)")
@@ -39,9 +32,6 @@ set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
     "${CMAKE_CURRENT_LIST_DIR}/postinst"
 )
 
-# List of four values that specify what project to install. 
-# The four values are: Build directory, Project Name, Project Component, Directory. 
-# If omitted, CPack will build an installer that installs everything.
 set(CPACK_INSTALL_CMAKE_PROJECTS 
     "${CMAKE_BINARY_DIR}/game;game;ALL;/"
     "${CMAKE_BINARY_DIR}/data;data;ALL;/"
@@ -65,7 +55,7 @@ add_custom_target(LINK_TARGET
 # unused by task build
 add_custom_target(PACKAGING
     COMMAND cpack
-        WORKING_DIRECTORY ${PROJECT_BINARY_DIR}/output
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
         COMMENT "-- Run CPack for UNIX package build (TGZ + DEB)"
 )
 

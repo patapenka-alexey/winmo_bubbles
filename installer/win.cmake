@@ -1,14 +1,8 @@
-cmake_minimum_required(VERSION 3.16)
-
 if($ENV{WIX} EQUAL "")
     message(FATAL_ERROR "Wix toolset 3.11 not found. Please, install it.")
 endif()
 
-project(installer_win VERSION ${PROJECT_VERSION})
-
 set(WIX_INSTALLER_PLATFORM_NAME "WIN")
-
-set(CMAKE_CURRENT_BINARY_DIR ${PROJECT_BINARY_DIR}/output)
 set(RESOURCES_DIR ${CMAKE_CURRENT_BINARY_DIR}/Resources/)
 
 message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")

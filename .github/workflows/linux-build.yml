@@ -62,8 +62,8 @@ jobs:
           PATCH=$(grep VERSION_PATCH version/version.txt | awk '{print $2}')
           SHORT_SHA=$(git rev-parse --short HEAD)
           VERSION="${MAJOR}.${MINOR}.${PATCH}-${SHORT_SHA}"
-          mv build/installer_unix/output/WinMoBubbles.tar.gz "build/installer_unix/output/WinMoBubbles-${VERSION}.tar.gz"
-          mv build/installer_unix/output/WinMoBubbles.deb "build/installer_unix/output/WinMoBubbles-${VERSION}.deb"
+          mv build/installer/output/WinMoBubbles.tar.gz "build/installer/output/WinMoBubbles-${VERSION}.tar.gz"
+          mv build/installer/output/WinMoBubbles.deb "build/installer/output/WinMoBubbles-${VERSION}.deb"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Upload artifacts
@@ -71,8 +71,8 @@ jobs:
         with:
           name: WinMoBubbles-${{ steps.version.outputs.version }}
           path: |
-            build/installer_unix/output/WinMoBubbles-${{ steps.version.outputs.version }}.tar.gz
-            build/installer_unix/output/WinMoBubbles-${{ steps.version.outputs.version }}.deb
+            build/installer/output/WinMoBubbles-${{ steps.version.outputs.version }}.tar.gz
+            build/installer/output/WinMoBubbles-${{ steps.version.outputs.version }}.deb
           retention-days: 3
 
       - name: Upload to GitHub Release
@@ -80,5 +80,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            build/installer_unix/output/WinMoBubbles-${{ steps.version.outputs.version }}.tar.gz
-            build/installer_unix/output/WinMoBubbles-${{ steps.version.outputs.version }}.deb
+            build/installer/output/WinMoBubbles-${{ steps.version.outputs.version }}.tar.gz
+            build/installer/output/WinMoBubbles-${{ steps.version.outputs.version }}.deb
