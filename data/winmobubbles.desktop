@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=WinMo Bubbles
+Comment=Match-3 game from Windows Mobile
+Exec=/opt/WinMoBubbles/WinMoBubbles
+Icon=/opt/WinMoBubbles/data/icons/ic_launcher96.png
+Path=/opt/WinMoBubbles
+Terminal=false
+Categories=Game;PuzzleGame;
+StartupNotify=true

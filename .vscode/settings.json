@@ -2,6 +2,6 @@
     "build": {
         "type": "Debug",
         "docs": "OFF",
-        "installer": "OFF"
+        "installer": "ON"
     }
 }

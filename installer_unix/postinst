@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+
+# Update desktop database so the menu entry appears
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database /usr/share/applications 2>/dev/null || true
+fi

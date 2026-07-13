@@ -21,6 +21,7 @@ set(CPACK_CMAKE_GENERATOR "Unix Makefiles")
 set(CPACK_OUTPUT_CONFIG_FILE "${CMAKE_CURRENT_BINARY_DIR}/CPackConfig.cmake")
 set(CPACK_SOURCE_OUTPUT_CONFIG_FILE "${CMAKE_CURRENT_BINARY_DIR}/CPackSourceConfig.cmake")
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "/opt/WinMoBubbles")
+set(CPACK_PACKAGING_INSTALL_PREFIX "/")
 
 set(CPACK_ARCHIVE_COMPONENT_INSTALL OFF)
 set(CPACK_GENERATOR "TGZ;DEB")
@@ -34,6 +35,10 @@ set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "Match-3 game from Windows Mobile
  A match-3 puzzle game originally developed for Windows Mobile,
  now ported to Linux and Windows.")
 
+set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
+    "${CMAKE_CURRENT_LIST_DIR}/postinst"
+)
+
 # List of four values that specify what project to install. 
 # The four values are: Build directory, Project Name, Project Component, Directory. 
 # If omitted, CPack will build an installer that installs everything.
@@ -45,6 +50,7 @@ set(CPACK_INSTALL_CMAKE_PROJECTS
 set(CPACK_COMPONENTS_ALL
     winmo_bin
     winmo_data
+    winmo_desktop
 )
 
 include(CPack)
