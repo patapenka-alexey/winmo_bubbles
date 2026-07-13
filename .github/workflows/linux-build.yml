@@ -39,7 +39,8 @@ jobs:
             libibus-1.0-dev \
             fcitx-libs-dev \
             libdrm-dev \
-            libgbm-dev
+            libgbm-dev \
+            dpkg-dev
 
       - name: Configure
         run: |
@@ -53,7 +54,7 @@ jobs:
       - name: Package
         run: cmake --build build --parallel --target installer
 
-      - name: Rename artifact
+      - name: Rename artifacts
         id: version
         run: |
           MAJOR=$(grep VERSION_MAJOR version/version.txt | awk '{print $2}')
@@ -61,18 +62,23 @@ jobs:
           PATCH=$(grep VERSION_PATCH version/version.txt | awk '{print $2}')
           SHORT_SHA=$(git rev-parse --short HEAD)
           VERSION="${MAJOR}.${MINOR}.${PATCH}-${SHORT_SHA}"
-          mv build/installer_unix/output/WinMoBubbles.zip "build/installer_unix/output/WinMoBubbles-${VERSION}.zip"
+          mv build/installer_unix/output/WinMoBubbles.tar.gz "build/installer_unix/output/WinMoBubbles-${VERSION}.tar.gz"
+          mv build/installer_unix/output/WinMoBubbles.deb "build/installer_unix/output/WinMoBubbles-${VERSION}.deb"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
-      - name: Upload artifact
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: WinMoBubbles-${{ steps.version.outputs.version }}
-          path: build/installer_unix/output/WinMoBubbles-${{ steps.version.outputs.version }}.zip
+          path: |
+            build/installer_unix/output/WinMoBubbles-${{ steps.version.outputs.version }}.tar.gz
+            build/installer_unix/output/WinMoBubbles-${{ steps.version.outputs.version }}.deb
           retention-days: 3
 
       - name: Upload to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: build/installer_unix/output/WinMoBubbles-${{ steps.version.outputs.version }}.zip
+          files: |
+            build/installer_unix/output/WinMoBubbles-${{ steps.version.outputs.version }}.tar.gz
+            build/installer_unix/output/WinMoBubbles-${{ steps.version.outputs.version }}.deb

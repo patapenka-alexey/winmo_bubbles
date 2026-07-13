@@ -30,5 +30,5 @@ endif()
 # for cpack
 install(TARGETS ${PROJECT_NAME}
     RUNTIME
-        DESTINATION . COMPONENT winmo_bin
+        DESTINATION opt/WinMoBubbles COMPONENT winmo_bin
 )

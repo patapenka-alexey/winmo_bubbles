@@ -4,7 +4,7 @@ project(data)
 
 # for cpack
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/data
-        DESTINATION .
+        DESTINATION opt/WinMoBubbles
         COMPONENT winmo_data
         PATTERN CMakeLists.txt EXCLUDE 
 )

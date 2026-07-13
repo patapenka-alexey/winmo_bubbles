@@ -20,9 +20,19 @@ set(CPACK_RESOURCE_FILE_README "${CMAKE_SOURCE_DIR}/README.md")
 set(CPACK_CMAKE_GENERATOR "Unix Makefiles")
 set(CPACK_OUTPUT_CONFIG_FILE "${CMAKE_CURRENT_BINARY_DIR}/CPackConfig.cmake")
 set(CPACK_SOURCE_OUTPUT_CONFIG_FILE "${CMAKE_CURRENT_BINARY_DIR}/CPackSourceConfig.cmake")
-set(CPACK_PACKAGE_INSTALL_DIRECTORY "/home/WinMoBubbles")
+set(CPACK_PACKAGE_INSTALL_DIRECTORY "/opt/WinMoBubbles")
 
 set(CPACK_ARCHIVE_COMPONENT_INSTALL OFF)
+set(CPACK_GENERATOR "TGZ;DEB")
+
+# Debian packaging configuration
+set(CPACK_DEBIAN_PACKAGE_SECTION "games")
+set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
+set(CPACK_DEBIAN_PACKAGE_DEPENDS "libsdl2-2.0-0 (>= 2.0.16)")
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "Match-3 game from Windows Mobile
+ A match-3 puzzle game originally developed for Windows Mobile,
+ now ported to Linux and Windows.")
 
 # List of four values that specify what project to install. 
 # The four values are: Build directory, Project Name, Project Component, Directory. 
@@ -47,10 +57,10 @@ add_custom_target(LINK_TARGET
 )
 
 # unused by task build
-add_custom_target(PACKAGING # -G TBZ2
-    COMMAND cpack -G ZIP
+add_custom_target(PACKAGING
+    COMMAND cpack
         WORKING_DIRECTORY ${PROJECT_BINARY_DIR}/output
-        COMMENT "-- Run CPack for UNIX package build"
+        COMMENT "-- Run CPack for UNIX package build (TGZ + DEB)"
 )
 
 add_custom_target(installer)
