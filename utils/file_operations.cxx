@@ -11,6 +11,12 @@ namespace grottans {
 */
 membuf open_load_file_to_membuf(std::string_view path, const std::string& mode) 
 {
+#ifdef __ANDROID__
+    // AAssetManager_open doesn't handle leading "./"
+    if (path.size() >= 2 && path[0] == '.' && path[1] == '/') {
+        path.remove_prefix(2);
+    }
+#endif
     SDL_RWops* io = SDL_RWFromFile(path.data(), mode.c_str()); // "rb"
     if (nullptr == io) {
         throw std::runtime_error("can't load file: " + std::string(path));

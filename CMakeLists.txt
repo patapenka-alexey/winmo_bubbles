@@ -71,11 +71,8 @@ if(NOT CMAKE_CXX_EXTENSIONS)
     set(CMAKE_CXX_EXTENSIONS OFF)
 endif()
 
-if(NOT ANDROID)
-    # cause during android build we can use newer version of SDL
-    add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/thirdparty/SDL2-2.0.16)
-    include_directories(${CMAKE_CURRENT_LIST_DIR}/thirdparty/SDL2-2.0.16/include)
-endif()
+add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/thirdparty/SDL2-2.0.16)
+include_directories(${CMAKE_CURRENT_LIST_DIR}/thirdparty/SDL2-2.0.16/include)
 
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/utils)
 include_directories(${CMAKE_CURRENT_LIST_DIR}/utils/include)
@@ -93,7 +90,7 @@ if(BUILD_DOC_OPTION AND NOT ANDROID)
 endif()
 
 # installer build as an option and set it to ON by default
-if(BUILD_INSTALLER_OPTION AND NOT ANDROID)
+if(BUILD_INSTALLER_OPTION)
     message(STATUS "Installer build started")
     add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/installer)
 endif()

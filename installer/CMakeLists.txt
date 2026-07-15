@@ -8,6 +8,10 @@ if(WIN32)
     include(${CMAKE_CURRENT_LIST_DIR}/win.cmake)
 endif()
 
-if(UNIX)
+if(UNIX AND NOT ANDROID)
     include(${CMAKE_CURRENT_LIST_DIR}/unix.cmake)
+endif()
+
+if(ANDROID)
+    include(${CMAKE_CURRENT_LIST_DIR}/android.cmake)
 endif()
