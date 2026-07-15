@@ -962,11 +962,7 @@ bool field::is_mouse_clicked_in_field(grottans::event event /*in*/, double& i /*
         int centr_y = h / 2 - block / 2; /*its normal*/
         size_t m_x = engine->mouse_coord_pressed.x;
         size_t m_y = engine->mouse_coord_pressed.y;
-#ifdef __ANDROID__
-        double delta_y = (m_y - static_cast<double>(centr_y)) / static_cast<double>(block) + 0.5;
-#else
         double delta_y = (m_y - static_cast<double>(centr_y)) / static_cast<double>(block);
-#endif
         j = floor(m_x / static_cast<double>(w) * 11 - 0.5);
         i = 5 + delta_y;
         if (j < 0 || j > 9 || i > 10 || i < 0)
