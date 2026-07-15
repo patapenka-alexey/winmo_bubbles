@@ -64,6 +64,53 @@
             "dependsOn": ["Create build folder", "Init Submodules"]
         },
         {
+            "label": "Create build folder (Android)",
+            "type": "shell",
+            "detail": "Creates the Android build directory",
+            "command": "mkdir",
+            "args": ["-p", "${workspaceFolder}/build/android/${config:android.abi}"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Configure CMake build (Android)",
+            "type": "shell",
+            "detail": "Configures CMake with Android NDK toolchain",
+            "command": "cmake",
+            "args": [
+                "${workspaceFolder}",
+                "-G", "Ninja",
+                "-DCMAKE_BUILD_TYPE=${config:build.type}",
+                "-DCMAKE_TOOLCHAIN_FILE=${config:android.ndk}/build/cmake/android.toolchain.cmake",
+                "-DANDROID_ABI=${config:android.abi}",
+                "-DANDROID_PLATFORM=android-21",
+                "-DANDROID_STL=c++_shared",
+                "-DBUILD_DOC_OPTION=OFF",
+                "-DBUILD_INSTALLER_OPTION=OFF"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/build/android/${config:android.abi}"
+            },
+            "problemMatcher": [],
+            "dependsOn": ["Create build folder (Android)"]
+        },
+        {
+            "label": "Build (Android)",
+            "type": "shell",
+            "detail": "Build Android native library (libmain.so)",
+            "command": "cmake",
+            "args": [
+                "--build", "${workspaceFolder}/build/android/${config:android.abi}/",
+                "--target", "game",
+                "--config", "${config:build.type}",
+                "--parallel"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/build/android/${config:android.abi}"
+            },
+            "problemMatcher": [],
+            "dependsOn": ["Configure CMake build (Android)"]
+        },
+        {
             "label": "Build",
             "type": "shell",
             "detail": "Build binaries",

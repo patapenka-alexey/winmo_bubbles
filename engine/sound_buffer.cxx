@@ -14,6 +14,12 @@ sound_buffer_impl::sound_buffer_impl(std::string_view path,
     , length(0)
     , device(device_)
 {
+#ifdef __ANDROID__
+    // AAssetManager_open doesn't handle leading "./"
+    if (path.size() >= 2 && path[0] == '.' && path[1] == '/') {
+        path.remove_prefix(2);
+    }
+#endif
     SDL_RWops* file = SDL_RWFromFile(path.data(), "rb");
     if (file == nullptr) {
         throw std::runtime_error(std::string("can't open audio file: ") + path.data());

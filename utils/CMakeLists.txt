@@ -22,7 +22,12 @@ endif(WIN32)
 
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 
-if(UNIX)
+if(ANDROID)
+    target_link_libraries(${PROJECT_NAME}
+        PRIVATE
+            SDL2
+    )
+elseif(UNIX)
     target_link_libraries(${PROJECT_NAME}
         PRIVATE
             SDL2-static
