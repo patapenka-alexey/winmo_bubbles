@@ -7,6 +7,13 @@ if(NOT SDL2_SRC_DIR)
 endif()
 add_subdirectory(${SDL2_SRC_DIR} SDL2_${ANDROID_ABI})
 
+target_compile_options(SDL2 PRIVATE -Wno-error=declaration-after-statement)
+target_compile_options(SDL2-static PRIVATE -Wno-error=declaration-after-statement)
+target_compile_options(SDL2 PRIVATE
+    -include ${CMAKE_CURRENT_SOURCE_DIR}/../thirdparty/sdl2_android_compat.h)
+target_compile_options(SDL2-static PRIVATE
+    -include ${CMAKE_CURRENT_SOURCE_DIR}/../thirdparty/sdl2_android_compat.h)
+
 add_library(game SHARED
     ## game
     ../game/main.cxx
