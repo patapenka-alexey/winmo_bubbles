@@ -74,6 +74,15 @@ endif()
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/thirdparty/SDL2-2.0.16)
 include_directories(${CMAKE_CURRENT_LIST_DIR}/thirdparty/SDL2-2.0.16/include)
 
+if(ANDROID)
+    target_compile_options(SDL2 PRIVATE -Wno-error=declaration-after-statement)
+    target_compile_options(SDL2-static PRIVATE -Wno-error=declaration-after-statement)
+    target_compile_options(SDL2 PRIVATE
+        -include ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/sdl2_android_compat.h)
+    target_compile_options(SDL2-static PRIVATE
+        -include ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/sdl2_android_compat.h)
+endif()
+
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/utils)
 include_directories(${CMAKE_CURRENT_LIST_DIR}/utils/include)
 
