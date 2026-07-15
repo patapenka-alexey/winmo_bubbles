@@ -1014,6 +1014,7 @@ void destroy_engine(engine* e)
         throw std::runtime_error("e is nullptr");
     }
     delete e;
+    already_exist = false;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -1035,6 +1036,10 @@ std::string engine_impl::initialize()
         const char* err_message = SDL_GetError();
         std::cerr << "error: initialization failed: " << err_message << std::endl;
     }
+
+#ifdef __ANDROID__
+    SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
+#endif
 
     //init SDL_TTF
     extern DECLSPEC int SDLCALL TTF_Init(void);
@@ -1087,17 +1092,22 @@ std::string engine_impl::initialize()
 #ifdef __ANDROID__
     screen_height = h;
     screen_width = w; //1.116
-    if (w > h) {
-        scale = grottans::mat2x3::scale(h / (double)w, 1.f);
-    } else {
-        scale = grottans::mat2x3::scale(1.f, w / (double)h);
-        //scale = grottans::mat2x3::scale(1.f, 1.f);
-    }
 
     window = SDL_CreateWindow("WinMo Bubbles",
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, screen_width, screen_height,
         ::SDL_WINDOW_OPENGL);
-        // | SDL_WINDOW_BORDERLESS | SDL_WINDOW_FULLSCREEN);
+
+    // use actual window size (may differ from display mode due to system UI insets)
+    int win_w = 0, win_h = 0;
+    SDL_GetWindowSize(window, &win_w, &win_h);
+    screen_width = static_cast<size_t>(win_w);
+    screen_height = static_cast<size_t>(win_h);
+
+    if (w > h) {
+        scale = grottans::mat2x3::scale(screen_height / (double)screen_width, 1.f);
+    } else {
+        scale = grottans::mat2x3::scale(1.f, screen_width / (double)screen_height);
+    }
 #endif
 
     if (window == nullptr) {
