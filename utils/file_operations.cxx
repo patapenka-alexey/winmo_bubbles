@@ -2,6 +2,13 @@
 
 #include "SDL.h"
 
+#ifdef __ANDROID__
+#include <android/log.h>
+#define LOGD(...) __android_log_print(ANDROID_LOG_DEBUG, "WinMoBubbles", __VA_ARGS__)
+#else
+#define LOGD(...)
+#endif
+
 namespace grottans {
 
 static std::string clean_android_path(std::string_view path)
@@ -10,6 +17,15 @@ static std::string clean_android_path(std::string_view path)
     if (result.size() >= 2 && result[0] == '.' && result[1] == '/')
         result = result.substr(2);
     return result;
+}
+
+// extract filename from path (e.g. "data/config/settings.ini" → "settings.ini")
+static std::string filename_from_path(std::string_view path)
+{
+    auto pos = path.rfind('/');
+    if (pos != std::string_view::npos)
+        return std::string(path.substr(pos + 1));
+    return std::string(path);
 }
 
 /*! \brief open and load whole file
@@ -24,13 +40,19 @@ membuf open_load_file_to_membuf(std::string_view path, const std::string& mode)
     std::string clean = clean_android_path(path);
     // try writable directory first (for previously saved files)
     if (char* pref = SDL_GetPrefPath("grottans", "winmobubbles")) {
-        std::string writable_path = pref + clean;
+        std::string writable_path = pref + filename_from_path(clean);
         SDL_free(pref);
         io = SDL_RWFromFile(writable_path.c_str(), mode.c_str());
+        if (io)
+            LOGD("READ from writable: %s", writable_path.c_str());
+        else
+            LOGD("READ writable MISS: %s, falling back to assets", writable_path.c_str());
     }
     // fall back to APK assets
-    if (!io)
+    if (!io) {
         io = SDL_RWFromFile(clean.c_str(), mode.c_str());
+        LOGD("READ from assets: %s", clean.c_str());
+    }
 #else
     io = SDL_RWFromFile(path.data(), mode.c_str());
 #endif
@@ -91,13 +113,19 @@ int save_file_from_sstream(const std::string& path, std::stringstream input_ss)
 #ifdef __ANDROID__
     std::string clean = clean_android_path(path);
     if (char* pref = SDL_GetPrefPath("grottans", "winmobubbles")) {
-        actual_path = pref + clean;
+        actual_path = pref + filename_from_path(clean);
         SDL_free(pref);
+        LOGD("SAVE to: %s (from %s)", actual_path.c_str(), path.c_str());
+    } else {
+        LOGD("SAVE FAILED: SDL_GetPrefPath returned NULL for path: %s", path.c_str());
     }
 #endif
 
     SDL_RWops* output = SDL_RWFromFile(actual_path.c_str(), "w");
     if(!output){
+#ifdef __ANDROID__
+        LOGD("SAVE OPEN FAILED for: %s", actual_path.c_str());
+#endif
         throw std::runtime_error("Cannot open: " + path);
     }
     std::string tmp = input_ss.rdbuf()->str();

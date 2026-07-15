@@ -94,68 +94,46 @@ void select_mode_state::update_selector_position(
     grottans::engine* /*eng*/,
     grottans::event& e)
 {
-    float w = engine->get_window_width();
-    float h = engine->get_window_height();
+    // NDC button bounds from vertex buffer (same for any orientation;
+    // engine->scale maps them to screen)
+    struct btn { float lx, rx, ly, ry; };
+    static constexpr btn sound   = { -0.05f,  0.05f, -0.200f, -0.100f };
+    static constexpr btn classic = { -0.775f, -0.025f, -0.574f, -0.350f };
+    static constexpr btn extreme = {  0.065f,  0.815f, -0.574f, -0.350f };
+    static constexpr btn load    = { -0.43f,   0.480f, -0.829f, -0.605f };
 
-    if (w >= h) { ///landscape mode
-        ///handling sound button
-        if (engine->is_mouse_clicked_in_coord(0.45f, 0.55f, 0.5f, 0.62f)) {
-            if (g_SOUND) {
-                sound_turn_off();
-            } else {
-                sound_turn_on();
-            }
-        }
-        ///classic button
-        if (engine->is_mouse_clicked_in_coord(0.26f, 0.49f, 0.68f, 0.79f)) {
-            block_select->v_buf = v_buf_classic;
-            ini_handl->load_settings_from_section("Original");
-            g_MODE = MODE::classic;
-            e = grottans::event::start_released;
-        }
-        ///extreme button
-        if (engine->is_mouse_clicked_in_coord(0.52f, 0.75f, 0.68f, 0.79f)) {
-            block_select->v_buf = v_buf_extreme;
-            ini_handl->load_settings_from_section("Original");
-            g_MODE = MODE::extreme;
-            e = grottans::event::start_released;
-        }
-        ///load_save button
-        if (engine->is_mouse_clicked_in_coord(0.39f, 0.63f, 0.81f, 0.92f)) {
-            block_select->v_buf = v_buf_load_save;
-            ini_handl->load_settings_from_section("Saved");
-            g_LOAD_SAVED_STATE = true;
-            e = grottans::event::start_released;
+    ///handling sound button
+    if (engine->is_mouse_clicked_in_coord(
+            sound.lx, sound.rx, sound.ly, sound.ry)) {
+        if (g_SOUND) {
+            sound_turn_off();
+        } else {
+            sound_turn_on();
         }
     }
-    if (w < h) { ///portrait mode
-        ///handling sound button
-        if (engine->is_mouse_clicked_in_coord(0.45f, 0.55f, 0.50f, 0.58f)) {
-            if (g_SOUND) {
-                sound_turn_off();
-            } else {
-                sound_turn_on();
-            }
-        }
-        ///classic button
-        if (engine->is_mouse_clicked_in_coord(0.10f, 0.48f, 0.58f, 0.68f)) {
-            block_select->v_buf = v_buf_classic;
-            g_MODE = MODE::classic;
-            e = grottans::event::start_released;
-        }
-        ///extreme button
-        if (engine->is_mouse_clicked_in_coord(0.52f, 0.90f, 0.58f, 0.68f)) {
-            block_select->v_buf = v_buf_extreme;
-            g_MODE = MODE::extreme;
-            e = grottans::event::start_released;
-        }
-        ///load_save button
-        if (engine->is_mouse_clicked_in_coord(0.31f, 0.69f, 0.70f, 0.80f)) {
-            block_select->v_buf = v_buf_load_save;
-            ini_handl->load_settings_from_section("Saved");
-            g_LOAD_SAVED_STATE = true;
-            e = grottans::event::start_released;
-        }
+    ///classic button
+    if (engine->is_mouse_clicked_in_coord(
+            classic.lx, classic.rx, classic.ly, classic.ry)) {
+        block_select->v_buf = v_buf_classic;
+        ini_handl->load_settings_from_section("Original");
+        g_MODE = MODE::classic;
+        e = grottans::event::start_released;
+    }
+    ///extreme button
+    if (engine->is_mouse_clicked_in_coord(
+            extreme.lx, extreme.rx, extreme.ly, extreme.ry)) {
+        block_select->v_buf = v_buf_extreme;
+        ini_handl->load_settings_from_section("Original");
+        g_MODE = MODE::extreme;
+        e = grottans::event::start_released;
+    }
+    ///load_save button
+    if (engine->is_mouse_clicked_in_coord(
+            load.lx, load.rx, load.ly, load.ry)) {
+        block_select->v_buf = v_buf_load_save;
+        ini_handl->load_settings_from_section("Saved");
+        g_LOAD_SAVED_STATE = true;
+        e = grottans::event::start_released;
     }
 }
 

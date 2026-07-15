@@ -1552,13 +1552,20 @@ game_state* engine_impl::get_state(state_id id)
 
 bool engine_impl::is_mouse_clicked_in_coord(const float& lx, const float& rx, const float& ly, const float& ry)
 {
-    float w = screen_width;
-    float h = screen_height;
-    size_t m_x = mouse_coord_pressed.x;
-    size_t m_y = mouse_coord_pressed.y;
-    // float scale_x = engine->scale.col0.x; //0.625
-    // float scale_y = engine->scale.col1.y; //1
-    return ((m_y > ly * h) && (m_y < ry * h) && (m_x > lx * w) && (m_x < rx * w));
+    float w = static_cast<float>(screen_width);
+    float h = static_cast<float>(screen_height);
+    float m_x = static_cast<float>(mouse_coord_pressed.x);
+    float m_y = static_cast<float>(mouse_coord_pressed.y);
+
+    // convert touch pixel to NDC
+    float ndc_x = 2.0f * m_x / w - 1.0f;
+    float ndc_y = 1.0f - 2.0f * m_y / h;
+
+    // apply inverse scale to get vertex-buffer NDC space
+    ndc_x /= scale.col0.x;
+    ndc_y /= scale.col1.y;
+
+    return (ndc_x > lx && ndc_x < rx && ndc_y > ly && ndc_y < ry);
 }
 
 engine_impl::~engine_impl()
