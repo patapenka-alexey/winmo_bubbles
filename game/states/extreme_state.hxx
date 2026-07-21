@@ -5,6 +5,8 @@
 #include "engine.hxx"
 #include "../components/field.hxx"
 #include "../components/progress_desk.hxx"
+#include "../game_context.hxx"
+#include "../settings_handler.hxx"
 
 class extreme_state : public grottans::game_state {
 public:
@@ -26,7 +28,10 @@ public:
     void handle_up_released_event();
     void handle_down_released_event();
 
-    static game_state* instance()
+    void set_context(GameContext& ctx) { context = &ctx; }
+    void set_settings(SettingsHandler& s) { settings = &s; }
+
+    static extreme_state* instance()
     {
         return &m_extreme_state;
     }
@@ -48,6 +53,9 @@ protected:
 
 private:
     static extreme_state m_extreme_state;
+
+    GameContext* context = nullptr;
+    SettingsHandler* settings = nullptr;
 
     grottans::sound_buffer* sound_fall;
     grottans::sound_buffer* sound_destroy_big_form;

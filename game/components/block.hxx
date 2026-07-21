@@ -4,7 +4,7 @@
 #include <array>
 
 #include "engine.hxx"
-#include "../global_variables.hxx"
+#include "../config.hxx"
 
 /** block colors */
 enum palette {
@@ -99,7 +99,7 @@ public:
         , aspect{ grottans::mat2x3::scale(1.f, 1.f) }
         , texture{ nullptr }
         , v_buf{ nullptr }
-        , fps{ g_FPS }
+        , fps{ GameConfig::FPS }
         , current_time{ 0.f }
         , falling_frame_index{ 0 }
         , shifting_frame_index{ 0 }

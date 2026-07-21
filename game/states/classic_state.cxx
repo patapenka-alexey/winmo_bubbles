@@ -1,7 +1,6 @@
 #include <cmath>
 #include <fstream>
 
-#include "../global_variables.hxx"
 #include "classic_state.hxx"
 #include "game_over_state.hxx"
 #include "level_complete_state.hxx"
@@ -22,25 +21,19 @@ bool classic_state::init(grottans::engine* e)
 
     ///field
     game_field = std::make_unique<field>(engine);
+    game_field->set_context(*context);
     game_field->init();
     game_field->fill_clasic();
 
     ///progress desk
     progress = std::make_unique<progress_desk>(engine);
+    progress->set_context(*context);
     progress->init();
     progress->set_line_in_null();
 
     ///sounds
     sound_fall = engine->create_sound_buffer("./data/sounds/00_falling");
     sound_destroy_big_form = engine->create_sound_buffer("./data/sounds/02_destroy_big_form");
-
-    //    //background
-    //    auto text = engine->load_txt_and_filter_comments("./data/vertex_buffers/vert_buffers_for_full_monitor.txt");
-    //    text >> tr[0] >> tr[1];
-
-    //    block_back = std::make_unique<block>(engine);
-    //    block_back->texture = engine->create_texture("./data/images/my/back_3.png");
-    //    block_back->v_buf = engine->create_vertex_buffer(&tr[0], 2);
 
     return EXIT_SUCCESS;
 }
@@ -60,19 +53,22 @@ void classic_state::resume()
     progress->set_displayed_points(0);
     progress->set_level_complete_flag(false);
     
-    if (g_LOAD_SAVED_STATE){
-        ini_handl->load_settings_from_section("Saved");
-        if (g_SCORE != 0){
-            // preventing of loading saved field in case of previous game over
+    if (context->load_saved_state){
+        GameContext loaded = settings->load_saved();
+        context->score = loaded.score;
+        context->level = loaded.level;
+        context->score_in_the_end_of_level = loaded.score_in_the_end_of_level;
+        context->mode = loaded.mode;
+        if (context->score != 0){
             game_field->load_field_from_file();
         }
         progress->update_progress_line_after_restore();
-        g_LOAD_SAVED_STATE = false;
+        context->load_saved_state = false;
     } else {
         game_field->fill_clasic();
     }
 
-    progress->set_displayed_score(g_SCORE);
+    progress->set_displayed_score(context->score);
 }
 
 void classic_state::handle_events()
@@ -81,22 +77,17 @@ void classic_state::handle_events()
 
     engine->input(/*out*/ e);
 
-    ///blocking handling in non-fixed states of the field
     if (game_field->f_state != field::field_state::fixed)
         return;
 
     if (e == grottans::event::mouse_right_released) {
         if (update_selector_position(grottans::event::mouse_right_released)) {
-            // show value of the combo
             e = grottans::event::start_pressed;
         }
     }
 
-    // if(event.button.button == SDL_BUTTON_LEFT)
-
     if (e == grottans::event::mouse_left_pressed) {
         if (update_selector_position(grottans::event::mouse_left_pressed)) {
-            // replacing event to start_pressed
             e = grottans::event::start_released;
         }
     }
@@ -107,15 +98,13 @@ void classic_state::handle_events()
         break;
     }
     case grottans::event::escape_released: {
-        ///go to select_mode_state
-        ini_handl->update();
-        ini_handl->save_settings_to_file();
+        settings->save_saved(*context);
+        settings->flush();
         game_field->save_field_to_file();
-        g_LEVEL = 1;
-        g_SCORE = 0;
-        g_score_in_the_end_of_level = 0;
+        context->level = 1;
+        context->score = 0;
+        context->score_in_the_end_of_level = 0;
         engine->switch_to_state_and_resume(engine->get_state(grottans::state_id::select_mode));
-
         break;
     }
     case grottans::event::start_pressed: {
@@ -152,8 +141,6 @@ void classic_state::update()
     game_field->update_blocks_coord();
 
     if (game_field->is_all_fixed()) {
-        ///restore broken blocks
-        //game_field->undisappearing_all();
 
         game_field->mark_falling_blocks();
 
@@ -164,17 +151,11 @@ void classic_state::update()
 
             if (game_field->is_all_fixed()) {
 
-                //game_field->unfalling_unshifting_all();
-                //game_field->undisappearing_all();
-
-                ///check game_over
                 if (game_field->is_game_over_classic()) {
                     engine->switch_to_state_and_resume(engine->get_state(grottans::state_id::game_over));
                 }
-                ///check new level
                 if (progress->get_level_complete_flag()) {
-                    g_LEVEL++;
-                    ///go to level_complete_mode
+                    context->level++;
                     engine->switch_to_state_and_resume(engine->get_state(grottans::state_id::level_complete));
                 }
             }
@@ -184,8 +165,6 @@ void classic_state::update()
 
 void classic_state::draw()
 {
-    //background
-    //    block_back->draw(engine);
     game_field->draw();
     progress->draw();
 
@@ -221,40 +200,36 @@ void classic_state::handle_start_released_event()
 
     bool search = game_field->can_select(i, j);
 
-    /// if block can be selected - marking them
     if (search && game_field->gems[i][j]->visible == true && game_field->gems[i][j]->color != palette::non) {
         game_field->gems[i][j]->selected = true;
 
         size_t selected_blocks = game_field->selecting_to_disappearing();
 
-        ///blocking handling_event
         if (selected_blocks) {
             game_field->f_state = field::field_state::disappearing;
         }
 
-        /// sound
-        if (selected_blocks > 1 && g_SOUND) {
+        if (selected_blocks > 1 && context->sound) {
             sound_fall->play(grottans::sound_buffer::properties::once);
         }
-        /// sound destroy_big_form
-        if (selected_blocks > 9 && g_SOUND) {
+        if (selected_blocks > 9 && context->sound) {
             sound_destroy_big_form->play(grottans::sound_buffer::properties::once);
         }
 
         size_t points = progress->blocks_to_points(selected_blocks);
-        g_SCORE += points;
-        progress->increase_progress(points, g_LEVEL);
+        context->score += points;
+        progress->increase_progress(points, context->level);
         progress->set_displayed_points(points);
 
         game_field->unselect_all();
     }
-    progress->set_displayed_score(g_SCORE);
+    progress->set_displayed_score(context->score);
 }
 
 void classic_state::handle_left_released_event()
 {
     if (game_field->selector->position.x > 0) {
-        game_field->selector->position.x -= g_OFFSET;
+        game_field->selector->position.x -= GameConfig::OFFSET;
     } else {
         game_field->selector->position.x = 9.f;
     }
@@ -267,7 +242,7 @@ void classic_state::handle_left_released_event()
 void classic_state::handle_right_released_event()
 {
     if (game_field->selector->position.x < 9) {
-        game_field->selector->position.x += g_OFFSET;
+        game_field->selector->position.x += GameConfig::OFFSET;
     } else {
         game_field->selector->position.x = 0.f;
     }
@@ -280,7 +255,7 @@ void classic_state::handle_right_released_event()
 void classic_state::handle_up_released_event()
 {
     if (game_field->selector->position.y > 0) {
-        game_field->selector->position.y -= g_OFFSET;
+        game_field->selector->position.y -= GameConfig::OFFSET;
     } else {
         game_field->selector->position.y = 9.f;
     }
@@ -293,7 +268,7 @@ void classic_state::handle_up_released_event()
 void classic_state::handle_down_released_event()
 {
     if (game_field->selector->position.y < 9) {
-        game_field->selector->position.y += g_OFFSET;
+        game_field->selector->position.y += GameConfig::OFFSET;
     } else {
         game_field->selector->position.y = 0.f;
     }

@@ -3,7 +3,8 @@
 #include <memory>
 
 #include "engine.hxx"
-#include "../global_variables.hxx"
+#include "../config.hxx"
+#include "../game_context.hxx"
 #include "block.hxx"
 #include "counter.hxx"
 
@@ -34,6 +35,7 @@ public:
 
     progress_desk(grottans::engine* e)
         : engine{ e }
+        , context{ nullptr }
         , level_complete_flag{ false }
         , points_classic{}
         , points_extreme{}
@@ -56,8 +58,12 @@ public:
     progress_desk(progress_desk&&) = delete;
     progress_desk& operator=(progress_desk&&) = delete;
 
+    void set_context(GameContext& ctx) { context = &ctx; }
+
 private:
     grottans::engine* engine;
+
+    GameContext* context;
 
     bool level_complete_flag;
 

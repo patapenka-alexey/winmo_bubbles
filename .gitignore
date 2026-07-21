@@ -10,6 +10,7 @@ winmo_bubbles.exe
 data/config/settings.ini
 /data/config/settings.ini
 data/config/field.dat
+/data/config/field.dat
 
 /android/android-project/app/.cxx
 /android/android-project/app/build
@@ -17,9 +18,6 @@ data/config/field.dat
 /android/android-project/.idea
 
 tags
-
-*.ini
-*.dat
 
 *.txt.user
  

@@ -128,11 +128,11 @@ void block::update_uv_coord(
 
     current_time += delta_time.count() / 1000.f;
 
-    float one_frame_delta = 1.f / g_FPS;
+    float one_frame_delta = 1.f / GameConfig::FPS;
 
     size_t how_may_frames_from_start = static_cast<size_t>(current_time / one_frame_delta);
 
-    size_t current_frame_index = how_may_frames_from_start % g_FRAME_OF_DISAPPEARING;
+    size_t current_frame_index = how_may_frames_from_start % GameConfig::FRAME_OF_DISAPPEARING;
 
     if (current_frame_index > 15) {
         std::cerr << "incorrect frame index!" << std::endl;

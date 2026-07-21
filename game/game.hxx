@@ -3,7 +3,8 @@
 #include <thread>
 
 #include "engine.hxx"
-#include "global_variables.hxx"
+#include "game_context.hxx"
+#include "settings_handler.hxx"
 #include "states/classic_state.hxx"
 #include "states/extreme_state.hxx"
 #include "states/game_over_state.hxx"
@@ -34,4 +35,6 @@ private:
     clock_timer timer;
     time_point start;
     grottans::engine* engine;
+    GameContext context;
+    std::unique_ptr<SettingsHandler> settings;
 };

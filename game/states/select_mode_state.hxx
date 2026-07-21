@@ -4,6 +4,8 @@
 
 #include "engine.hxx"
 #include "../components/block.hxx"
+#include "../game_context.hxx"
+#include "../settings_handler.hxx"
 
 class select_mode_state : public grottans::game_state {
 public:
@@ -22,7 +24,10 @@ public:
     void sound_turn_on();
     void sound_turn_off();
 
-    static game_state* instance()
+    void set_context(GameContext& ctx) { context = &ctx; }
+    void set_settings(SettingsHandler& s) { settings = &s; }
+
+    static select_mode_state* instance()
     {
         return &m_select_mode_state;
     }
@@ -49,6 +54,9 @@ protected:
 
 private:
     static select_mode_state m_select_mode_state;
+
+    GameContext* context = nullptr;
+    SettingsHandler* settings = nullptr;
 
     //write all elements of the screen here
     std::unique_ptr<block> block_back;

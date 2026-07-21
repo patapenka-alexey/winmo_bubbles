@@ -6,6 +6,7 @@
 #include "../components/block.hxx"
 #include "../components/counter.hxx"
 #include "../components/number.hxx"
+#include "../game_context.hxx"
 
 class level_complete_state : public grottans::game_state {
 public:
@@ -19,7 +20,9 @@ public:
     void update() override;
     void draw() override;
 
-    static game_state* instance()
+    void set_context(GameContext& ctx) { context = &ctx; }
+
+    static level_complete_state* instance()
     {
         return &m_level_complete_state;
     }
@@ -41,6 +44,8 @@ protected:
 
 private:
     static level_complete_state m_level_complete_state;
+
+    GameContext* context = nullptr;
 
     size_t level_number;
 
