@@ -26,6 +26,7 @@ if(ANDROID)
     target_link_libraries(${PROJECT_NAME}
         PRIVATE
             SDL2
+            log
     )
 elseif(UNIX)
     target_link_libraries(${PROJECT_NAME}

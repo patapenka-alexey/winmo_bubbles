@@ -4,8 +4,15 @@ if(NOT DEFINED JAVA_HOME)
     if(DEFINED ENV{JAVA_HOME})
         set(JAVA_HOME $ENV{JAVA_HOME})
     else()
-        message(FATAL_ERROR "JAVA_HOME is required to build Android APK. "
-            "Set it via -DJAVA_HOME=/path/to/jdk or the JAVA_HOME environment variable.")
+        find_package(Java QUIET)
+        if(Java_JAVA_EXECUTABLE)
+            get_filename_component(_java_bin_dir "${Java_JAVA_EXECUTABLE}" DIRECTORY)
+            get_filename_component(JAVA_HOME "${_java_bin_dir}" DIRECTORY)
+            message(STATUS "Auto-detected JAVA_HOME: ${JAVA_HOME}")
+        else()
+            message(FATAL_ERROR "JAVA_HOME is required to build Android APK. "
+                "Set it via -DJAVA_HOME=/path/to/jdk or the JAVA_HOME environment variable.")
+        endif()
     endif()
 endif()
 

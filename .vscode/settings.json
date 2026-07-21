@@ -6,11 +6,8 @@
     },
     "android": {
         "ndk": "/home/ap/programs/androidstudio/android-ndk-r27d/",
-        "abi": "arm64-v8a"
+        "abi": "arm64-v8a",
+        "sdk": "/home/ap/programs/androidstudio/Sdk",
+        "javaHome": "/home/ap/programs/androidstudio/android-studio/jbr"
     }
-    //,
-    // "android": {
-    //     "ndk": "/home/Android/Sdk/ndk-bundle",
-    //     "abi": "arm64-v8a"
-    // }
 }
