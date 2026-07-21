@@ -32,3 +32,35 @@ cmake --build . --config Release --parallel
 ```bash
 cmake --build . --config Release --parallel --target installer
 ```
+
+### Local VSCode setup
+
+Configure build options and Android toolchain paths in `.vscode/settings.json`:
+
+```json
+{
+    "build": {
+        "type": "Debug",
+        "docs": "OFF",
+        "installer": "ON"
+    },
+    "android": {
+        "ndk": "/path/to/android-ndk-r27d/",
+        "sdk": "/path/to/Sdk",
+        "abi": "arm64-v8a",
+        "javaHome": "/path/to/jdk"
+    }
+}
+```
+
+| Setting | Description |
+|---|---|
+| `build.type` | CMake build type: `Debug`, `Release`, or `RelWithDebInfo` |
+| `build.docs` | Enable/disable Doxygen docs: `ON` or `OFF` |
+| `build.installer` | Enable/disable installer target: `ON` or `OFF` |
+| `android.ndk` | Path to Android NDK (contains `build/cmake/android.toolchain.cmake`) |
+| `android.sdk` | Path to Android SDK (sets `ANDROID_SDK_ROOT` for Gradle) |
+| `android.abi` | Target ABI: `arm64-v8a`, `armeabi-v7a`, or `x86_64` |
+| `android.javaHome` | Path to JDK 17+ (sets `JAVA_HOME` for Gradle) |
+
+Settings are referenced in `.vscode/tasks.json` via `${config:...}` variables. Run the **APK (Android)** task (`Ctrl+Shift+B`) to build the full Android APK.
