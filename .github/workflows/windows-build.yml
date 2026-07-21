@@ -1,11 +1,16 @@
 name: Windows Build
 
+# Runs on every push (any branch).
+# Runs on pull_request only from forks (skips same-repo PRs
+# to avoid duplicates — push already triggered on the branch).
+
 on:
   push:
   pull_request:
 
 jobs:
   build:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: windows-2022
 
     steps:
