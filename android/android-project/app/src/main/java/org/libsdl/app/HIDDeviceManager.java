@@ -16,6 +16,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.hardware.usb.*;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -570,7 +571,11 @@ public class HIDDeviceManager {
                 if (!mUsbManager.hasPermission(usbDevice)) {
                     HIDDeviceOpenPending(deviceID);
                     try {
-                        mUsbManager.requestPermission(usbDevice, PendingIntent.getBroadcast(mContext, 0, new Intent(HIDDeviceManager.ACTION_USB_PERMISSION), 0));
+                        int flags = 0;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            flags |= PendingIntent.FLAG_IMMUTABLE;
+                        }
+                        mUsbManager.requestPermission(usbDevice, PendingIntent.getBroadcast(mContext, 0, new Intent(HIDDeviceManager.ACTION_USB_PERMISSION), flags));
                     } catch (Exception e) {
                         Log.v(TAG, "Couldn't request permission for USB device " + usbDevice);
                         HIDDeviceOpenResult(deviceID, false);

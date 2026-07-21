@@ -48,8 +48,13 @@ jobs:
           PATCH=$(grep VERSION_PATCH version/version.txt | awk '{print $2}')
           SHORT_SHA=$(git rev-parse --short HEAD)
           VERSION="${MAJOR}.${MINOR}.${PATCH}-${SHORT_SHA}"
-          mv android/android-project/app/build/outputs/apk/release/app-release.apk \
-             "android/android-project/app/build/outputs/apk/release/WinMoBubbles-${VERSION}.apk"
+          APK_DIR="android/android-project/app/build/outputs/apk/release"
+          APK=$(find "$APK_DIR" -name "*.apk" | head -1)
+          if [ -z "$APK" ]; then
+            echo "No APK found in $APK_DIR"
+            exit 1
+          fi
+          mv "$APK" "$APK_DIR/WinMoBubbles-${VERSION}.apk"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK

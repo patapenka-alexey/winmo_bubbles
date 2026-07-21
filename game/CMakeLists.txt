@@ -20,6 +20,10 @@ target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${ENGINE_LIB_NAME} utils)
 
+if(ANDROID)
+    target_link_libraries(${PROJECT_NAME} PRIVATE log)
+endif()
+
 set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME ${EXECUTABLE_NAME})
 
 if(WIN32)

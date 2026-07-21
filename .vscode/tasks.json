@@ -69,7 +69,8 @@
             "detail": "Creates the Android build directory",
             "command": "mkdir",
             "args": ["-p", "${workspaceFolder}/build/android/${config:android.abi}"],
-            "problemMatcher": []
+            "problemMatcher": [],
+            "dependsOn": ["CLEAN folder"]
         },
         {
             "label": "Configure CMake build (Android)",
@@ -85,7 +86,9 @@
                 "-DANDROID_PLATFORM=android-21",
                 "-DANDROID_STL=c++_shared",
                 "-DBUILD_DOC_OPTION=OFF",
-                "-DBUILD_INSTALLER_OPTION=OFF"
+                "-DBUILD_INSTALLER_OPTION=ON",
+                "-DJAVA_HOME=${config:android.javaHome}",
+                "-DANDROID_SDK_ROOT=${config:android.sdk}"
             ],
             "options": {
                 "cwd": "${workspaceFolder}/build/android/${config:android.abi}"
@@ -108,7 +111,22 @@
                 "cwd": "${workspaceFolder}/build/android/${config:android.abi}"
             },
             "problemMatcher": [],
-            "dependsOn": ["Configure CMake build (Android)"]
+        },
+        {
+            "label": "APK (Android)",
+            "type": "shell",
+            "detail": "Build Android APK (Gradle + CMake installer target)",
+            "command": "cmake",
+            "args": [
+                "--build", "${workspaceFolder}/build/android/${config:android.abi}/",
+                "--target", "APK",
+                "--config", "${config:build.type}"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/build/android/${config:android.abi}"
+            },
+            "problemMatcher": [],
+            "dependsOn": ["Build (Android)"]
         },
         {
             "label": "Build",
@@ -261,6 +279,7 @@
             "options": [
                 "build/installer/*",
                 "build/*",
+                "android/android-project/app/build/",
             ],
             "default": "build/*"
 		}
