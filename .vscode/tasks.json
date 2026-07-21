@@ -85,8 +85,9 @@
                 "-DANDROID_ABI=${config:android.abi}",
                 "-DANDROID_PLATFORM=android-21",
                 "-DANDROID_STL=c++_shared",
-                "-DBUILD_DOC_OPTION=OFF",
-                "-DBUILD_INSTALLER_OPTION=ON",
+                "-DANDROID=TRUE",
+                "-DBUILD_DOC_OPTION=${config:build.docs}",
+                "-DBUILD_INSTALLER_OPTION=${config:build.installer}",
                 "-DJAVA_HOME=${config:android.javaHome}",
                 "-DANDROID_SDK_ROOT=${config:android.sdk}"
             ],
