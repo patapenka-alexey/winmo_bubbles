@@ -1,44 +1,38 @@
 {
-    // See https://go.microsoft.com/fwlink/?LinkId=733558
-    // for the documentation about the tasks.json format
     "version": "2.0.0",
     "tasks": [
         {
             "label": "Init Submodules",
             "type": "shell",
-            "detail": "Initializes and updates git submodules",
             "command": "git",
-            "args": [
-                "submodule",
-                "update",
-                "--init",
-                "--recursive"
-            ],
+            "args": ["submodule", "update", "--init", "--recursive"],
+            "detail": "Initialize and update git submodules",
             "problemMatcher": []
         },
         {
-            "label": "Create build folder",
+            "label": "Create Build Folders",
             "type": "shell",
-            "detail": "Creates the build directory",
-            "linux": {
-                "command": "mkdir",
-                "args": ["-p", "${workspaceFolder}/build"]
-            },
-            "windows": {
-                "command": "cmd",
-                "args": ["/c", "if not exist \"${workspaceFolder}\\build\" mkdir \"${workspaceFolder}\\build\""]
-            },
-            "problemMatcher": [],
-            "dependsOn": ["CLEAN folder"]
+            "command": "mkdir",
+            "args": ["-p", "${workspaceFolder}/build"],
+            "detail": "Create the top-level build directory",
+            "problemMatcher": []
         },
         {
-            "label": "Configure CMake build",
+            "label": "Create Build Folders (Android)",
             "type": "shell",
-            "detail": "Calls CMake configure action",
+            "command": "mkdir",
+            "args": ["-p", "${workspaceFolder}/build/android/${config:android.abi}"],
+            "detail": "Create the Android build directory",
+            "problemMatcher": []
+        },
+        {
+            "label": "Configure CMake",
+            "type": "shell",
+            "detail": "Configure the project with CMake",
             "windows": {
                 "command": "cmake",
                 "args": [
-                    "..", 
+                    "..",
                     "-G", "${input:WindowsCmakeGenerators}",
                     "-DCMAKE_BUILD_TYPE=${config:build.type}",
                     "-DBUILD_DOC_OPTION=${config:build.docs}",
@@ -50,32 +44,23 @@
             "linux": {
                 "command": "cmake",
                 "args": [
-                    "..", 
+                    "..",
                     "-G", "${input:UNIXCmakeGenerators}",
                     "-DCMAKE_BUILD_TYPE=${config:build.type}",
                     "-DBUILD_DOC_OPTION=${config:build.docs}",
-                    "-DBUILD_INSTALLER_OPTION=${config:build.installer}",
+                    "-DBUILD_INSTALLER_OPTION=${config:build.installer}"
                 ]
             },
             "options": {
                 "cwd": "${workspaceFolder}/build"
             },
+            "dependsOn": ["Init Submodules", "Create Build Folders"],
             "problemMatcher": [],
-            "dependsOn": ["Create build folder", "Init Submodules"]
         },
         {
-            "label": "Create build folder (Android)",
+            "label": "Configure CMake (Android)",
             "type": "shell",
-            "detail": "Creates the Android build directory",
-            "command": "mkdir",
-            "args": ["-p", "${workspaceFolder}/build/android/${config:android.abi}"],
-            "problemMatcher": [],
-            "dependsOn": ["CLEAN folder"]
-        },
-        {
-            "label": "Configure CMake build (Android)",
-            "type": "shell",
-            "detail": "Configures CMake with Android NDK toolchain",
+            "detail": "Configure the project with Android NDK toolchain",
             "command": "cmake",
             "args": [
                 "${workspaceFolder}",
@@ -94,45 +79,13 @@
             "options": {
                 "cwd": "${workspaceFolder}/build/android/${config:android.abi}"
             },
+            "dependsOn": ["Init Submodules", "Create Build Folders (Android)"],
             "problemMatcher": [],
-            "dependsOn": ["Create build folder (Android)"]
-        },
-        {
-            "label": "Build (Android)",
-            "type": "shell",
-            "detail": "Build Android native library (libmain.so)",
-            "command": "cmake",
-            "args": [
-                "--build", "${workspaceFolder}/build/android/${config:android.abi}/",
-                "--target", "game",
-                "--config", "${config:build.type}",
-                "--parallel"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}/build/android/${config:android.abi}"
-            },
-            "problemMatcher": [],
-        },
-        {
-            "label": "APK (Android)",
-            "type": "shell",
-            "detail": "Build Android APK (Gradle + CMake installer target)",
-            "command": "cmake",
-            "args": [
-                "--build", "${workspaceFolder}/build/android/${config:android.abi}/",
-                "--target", "APK",
-                "--config", "${config:build.type}"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}/build/android/${config:android.abi}"
-            },
-            "problemMatcher": [],
-            "dependsOn": ["Build (Android)"]
         },
         {
             "label": "Build",
             "type": "shell",
-            "detail": "Build binaries",
+            "detail": "Build the project (select target)",
             "command": "cmake",
             "args": [
                 "--build", "${workspaceFolder}/build/",
@@ -143,48 +96,57 @@
             "options": {
                 "cwd": "${workspaceFolder}/build"
             },
-            "problemMatcher": []
+            "problemMatcher": [],
         },
         {
-            "label": "Open SDK",
-            "detail": "Opens solution with default IDE",
+            "label": "Build (Android)",
             "type": "shell",
-            "windows": {
-                "command": [
-                    "${workspaceFolder}/build/WinMoBubbles.sln"
-                ]
+            "detail": "Build the Android native library (libmain.so)",
+            "command": "cmake",
+            "args": [
+                "--build", "${workspaceFolder}/build/android/${config:android.abi}/",
+                "--target", "game",
+                "--config", "${config:build.type}",
+                "--parallel"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/build/android/${config:android.abi}"
             },
-            "problemMatcher": []
+            "dependsOn": ["Configure CMake (Android)"],
+            "problemMatcher": [],
+        },
+        {
+            "label": "APK (Android)",
+            "type": "shell",
+            "detail": "Build the full Android APK via Gradle",
+            "command": "cmake",
+            "args": [
+                "--build", "${workspaceFolder}/build/android/${config:android.abi}/",
+                "--target", "APK",
+                "--config", "${config:build.type}"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/build/android/${config:android.abi}"
+            },
+            "problemMatcher": [],
+
         },
         {
             "label": "Installer",
             "type": "shell",
-            "detail": "Invokes installer build action",
+            "detail": "Build the platform installer package",
             "command": "cmake",
             "args": [
                 "--build", "${workspaceFolder}/build/",
                 "--target", "installer",
                 "--config", "${config:build.type}"
             ],
-            "problemMatcher": []
+            "problemMatcher": [],
         },
         {
-            "label": "Create SymLink",
+            "label": "Build Docs",
             "type": "shell",
-            "detail": "Invokes SymLink create action",
-            "linux": {
-                "command": "cmake",
-                "args": [
-                    "--build", "${workspaceFolder}/build/",
-                    "--target", "LINK_TARGET"
-                ]
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Build Docs CMake",
-            "type": "shell",
-            "detail": "Calls cmake docs_target build",
+            "detail": "Generate Doxygen documentation",
             "command": "cmake",
             "args": [
                 "--build", "${workspaceFolder}/build/docs/",
@@ -196,34 +158,64 @@
             "problemMatcher": []
         },
         {
-            "label": "Build Docs Doxyfile",
+            "label": "Create SymLink",
             "type": "shell",
-            "detail": "Calls build docs from Doxyfile",
-            "command": "cmake",
-            "args": [
-                "-E", "env",
-                "doxygen", "Doxyfile"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}/build/docs/output"
+            "detail": "Create a symbolic link to the build output",
+            "linux": {
+                "command": "cmake",
+                "args": [
+                    "--build", "${workspaceFolder}/build/",
+                    "--target", "LINK_TARGET"
+                ]
             },
             "problemMatcher": []
         },
         {
-            "label": "CLEAN folder",
+            "label": "Run",
             "type": "shell",
-            "detail": "Cleans build folder",
+            "detail": "Run the built executable",
+            "command": "${workspaceFolder}/build/bin/WinMoBubbles",
+            "problemMatcher": [],
+        },
+        {
+            "label": "Open in IDE",
+            "type": "shell",
+            "detail": "Open the build project in the default IDE",
+            "windows": {
+                "command": "${workspaceFolder}/build/WinMoBubbles.sln"
+            },
+            "linux": {
+                "command": "xdg-open",
+                "args": ["${workspaceFolder}/build"]
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Clean Build",
+            "type": "shell",
+            "detail": "Remove all build artifacts",
+            "command": "rm",
+            "args": ["-rf", "${workspaceFolder}/build/*"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Clean Build (Android)",
+            "type": "shell",
+            "detail": "Remove Android build artifacts",
+            "command": "rm",
+            "args": ["-rf", "${workspaceFolder}/build/android/${config:android.abi}/*"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Clean All",
+            "type": "shell",
+            "detail": "Remove all build artifacts and Gradle cache",
             "command": "rm",
             "args": [
-                "-rf", "${workspaceFolder}/${input:FolderToDelete}"
+                "-rf",
+                "${workspaceFolder}/build",
+                "${workspaceFolder}/android/android-project/app/build"
             ],
-            "problemMatcher": []
-        }, 
-        {
-            "label": "RUN",
-            "type": "shell",
-            "detail": "Run created executable",
-            "command": "${workspaceFolder}/build/bin/WinMoBubbles",
             "problemMatcher": []
         }
     ],
@@ -231,7 +223,7 @@
         {
             "type": "pickString",
             "id": "WindowsCmakeGenerators",
-            "description": "List of the Cmake Generators",
+            "description": "CMake generator for Windows",
             "options": [
                 "Visual Studio 17 2022",
                 "Visual Studio 16 2019",
@@ -243,16 +235,14 @@
         {
             "type": "pickString",
             "id": "UNIXCmakeGenerators",
-            "description": "List of the Cmake Generators",
-            "options": [
-                "Unix Makefiles",
-            ],
+            "description": "CMake generator for Unix",
+            "options": ["Unix Makefiles"],
             "default": "Unix Makefiles"
         },
         {
             "type": "pickString",
             "id": "Target",
-            "description": "Represent target to build",
+            "description": "Build target",
             "options": [
                 "game",
                 "engine",
@@ -261,28 +251,6 @@
                 "all"
             ],
             "default": "all"
-        },
-        {
-            "type": "pickString",
-            "id": "BuildType",
-            "description": "Build type",
-            "options": [
-                "RelWithDebInfo",
-                "Release",
-                "Debug"
-            ],
-            "default": "Debug"
-        },
-        {
-            "type": "pickString",
-            "id": "FolderToDelete",
-            "description": "Folder to delete",
-            "options": [
-                "build/installer/*",
-                "build/*",
-                "android/android-project/app/build/",
-            ],
-            "default": "build/*"
-		}
+        }
     ]
 }

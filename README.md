@@ -6,23 +6,57 @@ A copy of one of the best games for the Windows Mobile platform in match-3 style
 
 ## Build Status
 
-| Build Platform   | Status                                                                                                                                                                            |
+| Build Platform    | Status                                                                                                                                                                            |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MSVC 2022 x64    | [![Windows Build](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/windows-build.yml/badge.svg)](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/windows-build.yml) |
-| Linux x64        | [![Linux Build](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/linux-build.yml/badge.svg)](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/linux-build.yml)       |
+| MSVC 2022 x64     | [![Windows Build](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/windows-build.yml/badge.svg)](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/windows-build.yml) |
+| Linux x64         | [![Linux Build](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/linux-build.yml/badge.svg)](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/linux-build.yml)       |
+| Android arm64-v8a | [![Android Build](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/android-build.yml/badge.svg)](https://github.com/patapenka-alexey/winmo_bubbles/actions/workflows/android-build.yml) |
 
 ## Dependencies
 
 - CMake 3.16+
 - **Windows:** WiX Toolset 3.11+
 
-## Build
+## Build with VS Code
+
+Press **`Ctrl+Shift+B`** and pick a task:
+
+| Task | Description |
+|------|-------------|
+| **Configure CMake** | Run this first — sets up the build system |
+| **Configure CMake (Android)** | Sets up the Android NDK build |
+| **Build** | Compile the project (lets you pick a target) |
+| **Build (Android)** | Build the native library |
+| **Installer** | Build an installer package |
+| **APK (Android)** | Build the full Android APK |
+| **Run** | Launch the compiled executable |
+| **Clean Build** | Remove build artifacts |
+
+Configure paths and build options in `.vscode/settings.json` (see [VS Code settings](#local-vscode-setup)).
+
+## Build from Terminal
 
 ```bash
 mkdir build && cd build
 cmake ..                                     # Linux
 cmake .. -G "Visual Studio 17 2022"          # Windows
 cmake --build . --config Release --parallel
+```
+
+### Android
+
+```bash
+mkdir -p build/android/arm64-v8a && cd build/android/arm64-v8a
+cmake ../../.. \
+    -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_TOOLCHAIN_FILE=/path/to/android-ndk-r27d/build/cmake/android.toolchain.cmake \
+    -DANDROID_ABI=arm64-v8a \
+    -DANDROID_PLATFORM=android-21 \
+    -DANDROID_STL=c++_shared \
+    -DANDROID=TRUE
+cmake --build . --target game --config Release --parallel
+cmake --build . --target APK --config Release
 ```
 
 ### Packaging
