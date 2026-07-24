@@ -1,6 +1,5 @@
 #include <fstream>
 
-#include "../global_variables.hxx"
 #include "game_over_state.hxx"
 #include "select_mode_state.hxx"
 
@@ -62,10 +61,10 @@ void game_over_state::resume()
 {
     bool play_negative_sound = true;
 
-    if (g_MODE == MODE::classic){
-        if (g_SCORE > g_SCORE_MAX_CLASSIC){
-        g_SCORE_MAX_CLASSIC = g_SCORE;
-        if (g_SOUND){
+    if (context->mode == MODE::classic){
+        if (context->score > context->score_max_classic){
+        context->score_max_classic = context->score;
+        if (context->sound){
             sound_new_max_score->play(grottans::sound_buffer::properties::once);
         }
         block_back->texture = tex_game_over_new_max_score;
@@ -74,10 +73,10 @@ void game_over_state::resume()
             block_back->texture = tex_game_over;
         }
     }
-    if (g_MODE == MODE::extreme){
-        if (g_SCORE > g_SCORE_MAX_EXTREME){
-            g_SCORE_MAX_EXTREME = g_SCORE;
-            if (g_SOUND){
+    if (context->mode == MODE::extreme){
+        if (context->score > context->score_max_extreme){
+            context->score_max_extreme = context->score;
+            if (context->sound){
                 sound_new_max_score->play(grottans::sound_buffer::properties::once);
             }
             block_back->texture = tex_game_over_new_max_score;
@@ -88,19 +87,19 @@ void game_over_state::resume()
 
     }
 
-    counter_final_score->set_displayed_number(g_SCORE);
+    counter_final_score->set_displayed_number(context->score);
 
-    if (g_SOUND && play_negative_sound) {
+    if (context->sound && play_negative_sound) {
         sound_game_over->play(grottans::sound_buffer::properties::once);
     }
 
-    g_LEVEL = 1;
-    g_SCORE = 0;
-    g_score_in_the_end_of_level = 0;
+    context->level = 1;
+    context->score = 0;
+    context->score_in_the_end_of_level = 0;
 
     // max scores backup
-    ini_handl->update();
-    ini_handl->save_settings_to_file();
+    settings->save_saved(*context);
+    settings->flush();
 }
 
 void game_over_state::handle_events()

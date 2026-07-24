@@ -1,6 +1,5 @@
 #include <fstream>
 
-#include "../global_variables.hxx"
 #include "classic_state.hxx"
 #include "extreme_state.hxx"
 #include "select_mode_state.hxx"
@@ -37,7 +36,7 @@ bool select_mode_state::init(grottans::engine* e)
 
     block_back->texture = tex_back;
     block_select->texture = tex_selector;
-    block_sound->texture = tex_sound_on;
+    block_sound->texture = (context->sound) ? tex_sound_on : tex_sound_off;
 
     /// loading vertex_buffers from files
     /// tr0-1 - for background image
@@ -72,28 +71,31 @@ void select_mode_state::pause() {}
 
 void select_mode_state::resume()
 {
-    g_LEVEL = 1;
-    g_SCORE = 0;
-    g_score_in_the_end_of_level = 0;
+    context->level = 1;
+    context->score = 0;
+    context->score_in_the_end_of_level = 0;
 }
 
 void select_mode_state::sound_turn_on()
 {
     sound_on->play(grottans::sound_buffer::properties::once);
     block_sound->texture = tex_sound_on;
-    g_SOUND = true;
+    context->sound = true;
 }
 
 void select_mode_state::sound_turn_off()
 {
     block_sound->texture = tex_sound_off;
-    g_SOUND = false;
+    context->sound = false;
 }
 
 void select_mode_state::update_selector_position(
-    grottans::engine* /*eng*/,
+    grottans::engine* engine,
     grottans::event& e)
 {
+    size_t w = engine->get_window_width();
+    size_t h = engine->get_window_height();
+
     // NDC button bounds from vertex buffer (same for any orientation;
     // engine->scale maps them to screen)
     struct btn { float lx, rx, ly, ry; };
@@ -102,38 +104,71 @@ void select_mode_state::update_selector_position(
     static constexpr btn extreme = {  0.065f,  0.815f, -0.574f, -0.350f };
     static constexpr btn load    = { -0.43f,   0.480f, -0.829f, -0.605f };
 
-    ///handling sound button
-    if (engine->is_mouse_clicked_in_coord(
-            sound.lx, sound.rx, sound.ly, sound.ry)) {
-        if (g_SOUND) {
-            sound_turn_off();
-        } else {
-            sound_turn_on();
+    if (w >= h) { ///landscape mode
+        ///handling sound button
+        if (engine->is_mouse_clicked_in_coord(sound.lx, sound.rx, sound.ly, sound.ry)) {
+            if (context->sound) {
+                sound_turn_off();
+            } else {
+                sound_turn_on();
+            }
+        }
+        ///classic button
+        if (engine->is_mouse_clicked_in_coord(classic.lx, classic.rx, classic.ly, classic.ry)) {
+            block_select->v_buf = v_buf_classic;
+            context->mode = MODE::classic;
+            e = grottans::event::start_released;
+        }
+        ///extreme button
+        if (engine->is_mouse_clicked_in_coord(extreme.lx, extreme.rx, extreme.ly, extreme.ry)) {
+            block_select->v_buf = v_buf_extreme;
+            context->mode = MODE::extreme;
+            e = grottans::event::start_released;
+        }
+        ///load_save button
+        if (engine->is_mouse_clicked_in_coord(load.lx, load.rx, load.ly, load.ry)) {
+            block_select->v_buf = v_buf_load_save;
+            GameContext saved = settings->load_saved();
+            context->mode = saved.mode;
+            context->score = saved.score;
+            context->level = saved.level;
+            context->score_in_the_end_of_level = saved.score_in_the_end_of_level;
+            context->load_saved_state = true;
+            e = grottans::event::start_released;
         }
     }
-    ///classic button
-    if (engine->is_mouse_clicked_in_coord(
-            classic.lx, classic.rx, classic.ly, classic.ry)) {
-        block_select->v_buf = v_buf_classic;
-        ini_handl->load_settings_from_section("Original");
-        g_MODE = MODE::classic;
-        e = grottans::event::start_released;
-    }
-    ///extreme button
-    if (engine->is_mouse_clicked_in_coord(
-            extreme.lx, extreme.rx, extreme.ly, extreme.ry)) {
-        block_select->v_buf = v_buf_extreme;
-        ini_handl->load_settings_from_section("Original");
-        g_MODE = MODE::extreme;
-        e = grottans::event::start_released;
-    }
-    ///load_save button
-    if (engine->is_mouse_clicked_in_coord(
-            load.lx, load.rx, load.ly, load.ry)) {
-        block_select->v_buf = v_buf_load_save;
-        ini_handl->load_settings_from_section("Saved");
-        g_LOAD_SAVED_STATE = true;
-        e = grottans::event::start_released;
+    if (w < h) { ///portrait mode
+        ///handling sound button
+        if (engine->is_mouse_clicked_in_coord(sound.lx, sound.rx, sound.ly, sound.ry)) {
+            if (context->sound) {
+                sound_turn_off();
+            } else {
+                sound_turn_on();
+            }
+        }
+        ///classic button
+        if (engine->is_mouse_clicked_in_coord(classic.lx, classic.rx, classic.ly, classic.ry)) {
+            block_select->v_buf = v_buf_classic;
+            context->mode = MODE::classic;
+            e = grottans::event::start_released;
+        }
+        ///extreme button
+        if (engine->is_mouse_clicked_in_coord(extreme.lx, extreme.rx, extreme.ly, extreme.ry)) {
+            block_select->v_buf = v_buf_extreme;
+            context->mode = MODE::extreme;
+            e = grottans::event::start_released;
+        }
+        ///load_save button
+        if (engine->is_mouse_clicked_in_coord(load.lx, load.rx, load.ly, load.ry)) {
+            block_select->v_buf = v_buf_load_save;
+            GameContext saved = settings->load_saved();
+            context->mode = saved.mode;
+            context->score = saved.score;
+            context->level = saved.level;
+            context->score_in_the_end_of_level = saved.score_in_the_end_of_level;
+            context->load_saved_state = true;
+            e = grottans::event::start_released;
+        }
     }
 }
 
@@ -156,20 +191,24 @@ void select_mode_state::handle_events()
     }
     case grottans::event::left_released: {
         block_select->v_buf = v_buf_classic;
-        ini_handl->load_settings_from_section("Original");
-        g_MODE = MODE::classic;
-        g_LOAD_SAVED_STATE = false;
+        context->level = 1;
+        context->score = 0;
+        context->score_in_the_end_of_level = 0;
+        context->mode = MODE::classic;
+        context->load_saved_state = false;
         break;
     }
     case grottans::event::right_released: {
         block_select->v_buf = v_buf_extreme;
-        ini_handl->load_settings_from_section("Original");
-        g_MODE = MODE::extreme;
-        g_LOAD_SAVED_STATE = false;
+        context->level = 1;
+        context->score = 0;
+        context->score_in_the_end_of_level = 0;
+        context->mode = MODE::extreme;
+        context->load_saved_state = false;
         break;
     }
     case grottans::event::up_released: {
-        if (g_SOUND) {
+        if (context->sound) {
             sound_turn_off();
         } else {
             sound_turn_on();
@@ -178,9 +217,12 @@ void select_mode_state::handle_events()
     }
     case grottans::event::down_released:{
         block_select->v_buf = v_buf_load_save;
-        // set and load save state
-        ini_handl->load_settings_from_section("Saved");
-        g_LOAD_SAVED_STATE = true;
+        GameContext saved = settings->load_saved();
+        context->mode = saved.mode;
+        context->score = saved.score;
+        context->level = saved.level;
+        context->score_in_the_end_of_level = saved.score_in_the_end_of_level;
+        context->load_saved_state = true;
         break;
     }
     case grottans::event::start_released: {

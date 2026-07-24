@@ -1,6 +1,5 @@
 #include <fstream>
 
-#include "../global_variables.hxx"
 #include "level_complete_state.hxx"
 
 #define uni_ptr_sound std::unique_ptr<grottans::sound_buffer>
@@ -31,8 +30,8 @@ bool level_complete_state::init(grottans::engine* e)
     counter_level->set_color({ 1.0f, 1.0f, 1.0f, 1.0f });
     counter_level->set_vertex_buffer();
     counter_level->set_displayed_number(0);
-    
-    level_number = g_LEVEL;
+
+    level_number = context->level;
 
     tex_even = engine->create_texture("./data/images/gui/level_even.png");
     tex_uneven = engine->create_texture("./data/images/gui/level_uneven.png");
@@ -55,19 +54,19 @@ void level_complete_state::pause() {}
 
 void level_complete_state::resume()
 {
-    level_number = g_LEVEL;
+    level_number = context->level;
 
     counter_level->set_displayed_number(level_number);
 
     ///select sound even/uneven
     if (level_number % 2) {
         block_back->texture = tex_even;
-        if (g_SOUND && level_number > 1) {
+        if (context->sound && level_number > 1) {
             sound_even->play(grottans::sound_buffer::properties::once);
         }
     } else {
         block_back->texture = tex_uneven;
-        if (g_SOUND && level_number > 1) {
+        if (context->sound && level_number > 1) {
             sound_uneven->play(grottans::sound_buffer::properties::once);
         }
     }
@@ -85,7 +84,7 @@ void level_complete_state::handle_events()
         break;
     }
     case grottans::event::mouse_left_released: {
-        if (g_MODE == MODE::classic) {
+        if (context->mode == MODE::classic) {
             ///go to classic_mode new level
             engine->switch_to_state_and_resume(engine->get_state(grottans::state_id::classic));
         } else {
@@ -95,7 +94,7 @@ void level_complete_state::handle_events()
         break;
     }
     case grottans::event::start_released: {
-        if (g_MODE == MODE::classic) {
+        if (context->mode == MODE::classic) {
             ///go to classic_mode new level
             engine->switch_to_state_and_resume(engine->get_state(grottans::state_id::classic));
         } else {

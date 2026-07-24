@@ -3,7 +3,7 @@
 #include <queue>
 #include <sstream>
 
-#include "../global_variables.hxx"
+#include "../config.hxx"
 #include "field.hxx"
 #include "file_operations.hxx"
 
@@ -29,8 +29,8 @@ field::~field()
 
 bool field::init()
 {
-    width = g_FIELD_WIDTH;
-    height = g_FIELD_HEIGHT;
+    width = GameConfig::FIELD_WIDTH;
+    height = GameConfig::FIELD_HEIGHT;
 
     tex_selector_clutch = engine->create_texture("./data/images/gui/selector_clutch.png");
     tex_selector = engine->create_texture("./data/images/gui/selector.png");
@@ -47,7 +47,7 @@ bool field::init()
     text >> tr[0] >> tr[1] >> tr[2] >> tr[3];
 
     //creating 16 pairs uv-triangles
-    float offset_between_sprites_on_texture = 1.f / g_FRAME_OF_DISAPPEARING; //0.0625f
+    float offset_between_sprites_on_texture = 1.f / GameConfig::FRAME_OF_DISAPPEARING; //0.0625f
 
     for (int i = 31; i >= 1; i -= 2) {
         v_buf_disappear[i] = tr[1];
@@ -69,20 +69,20 @@ bool field::init()
             v_buf_grid[(i * width + j) * 2 + 1] = tr[3];
 
             ///0.18f offset between gems in screen coord
-            tr[2].v[0].pos.x += g_offset_in_screen_coord;
-            tr[2].v[1].pos.x += g_offset_in_screen_coord;
-            tr[2].v[2].pos.x += g_offset_in_screen_coord;
-            tr[3].v[0].pos.x += g_offset_in_screen_coord;
-            tr[3].v[1].pos.x += g_offset_in_screen_coord;
-            tr[3].v[2].pos.x += g_offset_in_screen_coord;
+            tr[2].v[0].pos.x += GameConfig::OFFSET_IN_SCREEN_COORD;
+            tr[2].v[1].pos.x += GameConfig::OFFSET_IN_SCREEN_COORD;
+            tr[2].v[2].pos.x += GameConfig::OFFSET_IN_SCREEN_COORD;
+            tr[3].v[0].pos.x += GameConfig::OFFSET_IN_SCREEN_COORD;
+            tr[3].v[1].pos.x += GameConfig::OFFSET_IN_SCREEN_COORD;
+            tr[3].v[2].pos.x += GameConfig::OFFSET_IN_SCREEN_COORD;
         }
 
-        tr[2].v[0].pos.y -= g_offset_in_screen_coord;
-        tr[2].v[1].pos.y -= g_offset_in_screen_coord;
-        tr[2].v[2].pos.y -= g_offset_in_screen_coord;
-        tr[3].v[0].pos.y -= g_offset_in_screen_coord;
-        tr[3].v[1].pos.y -= g_offset_in_screen_coord;
-        tr[3].v[2].pos.y -= g_offset_in_screen_coord;
+        tr[2].v[0].pos.y -= GameConfig::OFFSET_IN_SCREEN_COORD;
+        tr[2].v[1].pos.y -= GameConfig::OFFSET_IN_SCREEN_COORD;
+        tr[2].v[2].pos.y -= GameConfig::OFFSET_IN_SCREEN_COORD;
+        tr[3].v[0].pos.y -= GameConfig::OFFSET_IN_SCREEN_COORD;
+        tr[3].v[1].pos.y -= GameConfig::OFFSET_IN_SCREEN_COORD;
+        tr[3].v[2].pos.y -= GameConfig::OFFSET_IN_SCREEN_COORD;
 
         //restore original values
         tr[2].v[0].pos.x = -0.90f;
@@ -471,7 +471,7 @@ void field::add_right_row()
         associate_texture_with_gem(i, j);
     }
 
-    if (g_SOUND) {
+    if (context && context->sound) {
         sound_add_row->play(grottans::sound_buffer::properties::once);
     }
 }
@@ -680,16 +680,16 @@ void field::update_fliping_view(const size_t& i, const size_t& j, const milli_se
 
     gems[i][j]->current_time += delta_time.count() / 1000.f;
 
-    float one_frame_delta = 1.f / g_FPS_FLIPING;
+    float one_frame_delta = 1.f / GameConfig::FPS_FLIPING;
 
     size_t how_may_frames_from_start = static_cast<size_t>(gems[i][j]->current_time / one_frame_delta);
 
-    size_t current_frame_index = how_may_frames_from_start % g_FRAME_OF_FLIPING;
+    size_t current_frame_index = how_may_frames_from_start % GameConfig::FRAME_OF_FLIPING;
 
     ///assign new xy-position
     if (how_may_frames_from_start > gems[i][j]->fliping_frame_index) {
         ///0.18f - offset without rows in screen coord -1;1
-        float offset = (g_offset_in_screen_coord / static_cast<float>(g_FRAME_OF_FLIPING - 1));
+        float offset = (GameConfig::OFFSET_IN_SCREEN_COORD / static_cast<float>(GameConfig::FRAME_OF_FLIPING - 1));
 
         gems[i][j]->fliping_frame_index++;
 
@@ -726,7 +726,7 @@ void field::flip_gems_after_animation()
     for (size_t i = 0; i < width; i++) {
         for (size_t j = 0; j < height; j++) {
             if (gems[i][j]->flip_direction != block_direction::no) {
-                if (gems[i][j]->fliping_frame_index == g_FRAME_OF_FLIPING - 1) {
+                if (gems[i][j]->fliping_frame_index == GameConfig::FRAME_OF_FLIPING - 1) {
                     switch (gems[i][j]->flip_direction) {
                     case block_direction::down: {
                         gems[i][j]->restore_original_parameters(v_buf_disappear);
@@ -773,18 +773,18 @@ void field::update_coord_falling_blocks(const size_t& i, const size_t& j, const 
 
     gems[i][j]->current_time += delta_time.count() / 1000.f;
 
-    float one_frame_delta = 1.f / g_FPS_FALLING;
+    float one_frame_delta = 1.f / GameConfig::FPS_FALLING;
 
     size_t how_may_frames_from_start = static_cast<size_t>(gems[i][j]->current_time / one_frame_delta);
 
     ///assign new xy-position
     if (how_may_frames_from_start > gems[i][j]->falling_frame_index) {
         ///0.18f - offset without rows in screen coord -1;1
-        gems[i][j]->move.delta.y -= (g_offset_in_screen_coord / static_cast<float>(g_FRAME_OF_FALLING - 1));
+        gems[i][j]->move.delta.y -= (GameConfig::OFFSET_IN_SCREEN_COORD / static_cast<float>(GameConfig::FRAME_OF_FALLING - 1));
         gems[i][j]->falling_frame_index++;
     }
 
-    if (how_may_frames_from_start > g_FRAME_OF_FALLING - 1) {
+    if (how_may_frames_from_start > GameConfig::FRAME_OF_FALLING - 1) {
         //restore original state
         gems[i][j]->current_time = 0.f;
         gems[i][j]->falling_frame_index = 0;
@@ -820,18 +820,18 @@ void field::update_coord_shifting_blocks(const size_t& i, const size_t& j, const
 
     gems[i][j]->current_time += delta_time.count() / 1000.f;
 
-    float one_frame_delta = 1.f / g_FPS_SHIFTING;
+    float one_frame_delta = 1.f / GameConfig::FPS_SHIFTING;
 
     size_t how_may_frames_from_start = static_cast<size_t>(gems[i][j]->current_time / one_frame_delta);
 
     ///assign new xy-position
     if (how_may_frames_from_start > gems[i][j]->shifting_frame_index) {
         ///0.18f - offset without columns in screen coord -1;1
-        gems[i][j]->move.delta.x -= (g_offset_in_screen_coord / static_cast<float>(g_FRAME_OF_SHIFTING - 1));
+        gems[i][j]->move.delta.x -= (GameConfig::OFFSET_IN_SCREEN_COORD / static_cast<float>(GameConfig::FRAME_OF_SHIFTING - 1));
         gems[i][j]->shifting_frame_index++;
     }
 
-    if (how_may_frames_from_start > g_FRAME_OF_SHIFTING - 1) {
+    if (how_may_frames_from_start > GameConfig::FRAME_OF_SHIFTING - 1) {
         //restore original state
         gems[i][j]->current_time = 0.f;
         gems[i][j]->shifting_frame_index = 0;
@@ -848,18 +848,18 @@ void field::update_blocks_coord()
         for (int j = 0; j < height; j++) {
 
             //update uv-triangles for disappeating blocks
-            gems[i][j]->update_uv_coord(v_buf_disappear, g_frame_delta);
+            gems[i][j]->update_uv_coord(v_buf_disappear, context->frame_delta);
 
             //update vertical position for falling blocks
             //and gorizontal position for shifting blocks
-            update_coord_falling_blocks(i, j, g_frame_delta);
+            update_coord_falling_blocks(i, j, context->frame_delta);
 
-            if (g_MODE == MODE::classic) {
-                update_coord_shifting_blocks(i, j, g_frame_delta);
+            if (context->mode == MODE::classic) {
+                update_coord_shifting_blocks(i, j, context->frame_delta);
             }
 
-            if (g_MODE == MODE::extreme) {
-                update_fliping_view(i, j, g_frame_delta);
+            if (context->mode == MODE::extreme) {
+                update_fliping_view(i, j, context->frame_delta);
             }
         }
     }

@@ -1,6 +1,5 @@
 #include "game.hxx"
 
-#include "global_variables.hxx"
 #include "states/classic_state.hxx"
 #include "states/extreme_state.hxx"
 #include "states/game_over_state.hxx"
@@ -17,18 +16,28 @@ game::game(){
     engine->disable_mouse_moution_event();
 
     //load settings.ini
-    ini_handl = std::make_unique<grottans::ini_handler>("./data/config/settings.ini");
-    if (ini_handl->error_check()){
-        throw std::runtime_error("ini parser can't parse file");
-    }
-    ini_handl->load_settings_from_section("Original");
+    settings = std::make_unique<SettingsHandler>("./data/config/settings.ini");
 
     //loading states in the engine (enum + lazy-init factory)
+    select_mode_state::instance()->set_context(context);
+    select_mode_state::instance()->set_settings(*settings);
     engine->register_state(grottans::state_id::select_mode, select_mode_state::instance());
+
+    classic_state::instance()->set_context(context);
+    classic_state::instance()->set_settings(*settings);
     engine->register_state(grottans::state_id::classic, classic_state::instance());
+
+    extreme_state::instance()->set_context(context);
+    extreme_state::instance()->set_settings(*settings);
     engine->register_state(grottans::state_id::extreme, extreme_state::instance());
+
+    level_complete_state::instance()->set_context(context);
     engine->register_state(grottans::state_id::level_complete, level_complete_state::instance());
+
+    game_over_state::instance()->set_context(context);
+    game_over_state::instance()->set_settings(*settings);
     engine->register_state(grottans::state_id::game_over, game_over_state::instance());
+
     //set a first current state (lazy-inits on first get_state call)
     engine->current_state = engine->get_state(grottans::state_id::select_mode);
 }
@@ -43,7 +52,7 @@ void game::run(){
     start = timer.now();
     while (engine->loop) {
         time_point now = timer.now();
-        g_frame_delta = std::chrono::duration_cast<milli_sec>(now - start);
+        context.frame_delta = std::chrono::duration_cast<milli_sec>(now - start);
         start = now;
 
         engine->current_state->handle_events();

@@ -1,6 +1,5 @@
 #include <fstream>
 
-#include "../global_variables.hxx"
 #include "progress_desk.hxx"
 
 progress_desk::~progress_desk()
@@ -101,10 +100,10 @@ void progress_desk::set_displayed_points(const size_t& number)
 {
     counter_combo_points->set_displayed_number(number);
 
-    if (g_MODE == MODE::classic){
-        counter_points_to_level->set_displayed_number(levels_classic[g_LEVEL]);
-    } else if (g_MODE == MODE::extreme){
-        counter_points_to_level->set_displayed_number(levels_extreme[g_LEVEL]);
+    if (context->mode == MODE::classic){
+        counter_points_to_level->set_displayed_number(levels_classic[context->level]);
+    } else if (context->mode == MODE::extreme){
+        counter_points_to_level->set_displayed_number(levels_extreme[context->level]);
     }
 }
 
@@ -155,7 +154,7 @@ void progress_desk::set_level_complete_flag(const bool& var)
 
 size_t progress_desk::blocks_to_points(const size_t& delta)
 {
-    if (g_MODE == MODE::classic) {
+    if (context->mode == MODE::classic) {
         if (delta < 2) return 0;
 
         if (delta < 24)
@@ -163,7 +162,7 @@ size_t progress_desk::blocks_to_points(const size_t& delta)
         else
             return points_classic[24];
     }
-    if (g_MODE == MODE::extreme) {
+    if (context->mode == MODE::extreme) {
         if (delta < 3) return 0;
 
         if (delta < 29)
@@ -181,7 +180,7 @@ void progress_desk::increase_progress(
 {
     float points_to_level = 0;
 
-    if (g_MODE == MODE::classic) {
+    if (context->mode == MODE::classic) {
         points_to_level = levels_classic[level_number];
     } else {
         points_to_level = levels_extreme[level_number];
@@ -201,9 +200,9 @@ void progress_desk::increase_progress(
     update_line_vertex_buffer();
 
     /// if overflow - set maximum
-    if (g_SCORE - g_score_in_the_end_of_level >= points_to_level) {
+    if (context->score - context->score_in_the_end_of_level >= points_to_level) {
         /// saving score
-        g_score_in_the_end_of_level = g_SCORE;
+        context->score_in_the_end_of_level = context->score;
 
         set_line_in_full();
         /// set the level complite flag
@@ -239,12 +238,12 @@ int progress_desk::update_progress_line_after_restore()
 {
     double percent = 0;
 
-    if (g_MODE == MODE::classic) {
-        double points_to_level = levels_classic[g_LEVEL];
-        percent = ((double)(g_SCORE - g_score_in_the_end_of_level)) / points_to_level * 100.0;
+    if (context->mode == MODE::classic) {
+        double points_to_level = levels_classic[context->level];
+        percent = ((double)(context->score - context->score_in_the_end_of_level)) / points_to_level * 100.0;
     } else {
-        size_t points_to_level = levels_extreme[g_LEVEL];
-        percent = ((double)(g_SCORE - g_score_in_the_end_of_level)) / points_to_level * 100.0;
+        size_t points_to_level = levels_extreme[context->level];
+        percent = ((double)(context->score - context->score_in_the_end_of_level)) / points_to_level * 100.0;
     }
 
     if(percent > 100){

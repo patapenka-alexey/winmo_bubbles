@@ -5,7 +5,6 @@
 #include "include/ini_handler.hxx"
 #include "include/file_operations.hxx"
 #include "include/membuf.hxx"
-#include "../game/global_variables.hxx"
 
 #include "SDL.h"
 
@@ -139,42 +138,11 @@ std::string end_of_the_line_crossplatform(const std::string& input){
 
 bool ini_handler::update()
 {
-    if (g_MODE == MODE::classic)
-        set("Saved", "g_MODE", end_of_the_line_crossplatform("1"));
-    else if (g_MODE == MODE::extreme)
-        set("Saved", "g_MODE", end_of_the_line_crossplatform("2"));
-    else
-        set("Saved", "g_MODE", end_of_the_line_crossplatform("0"));
-
-    set("Saved", "g_LEVEL", end_of_the_line_crossplatform(std::to_string(g_LEVEL)));
-    set("Saved", "g_SCORE", end_of_the_line_crossplatform(std::to_string(g_SCORE)));
-
-    set("Saved", "g_SCORE_MAX_CLASSIC", end_of_the_line_crossplatform(std::to_string(g_SCORE_MAX_CLASSIC)));
-    set("Saved", "g_SCORE_MAX_EXTREME", end_of_the_line_crossplatform(std::to_string(g_SCORE_MAX_EXTREME)));
-
-    set("Saved", "g_score_in_the_end_of_level", end_of_the_line_crossplatform(std::to_string(g_score_in_the_end_of_level)));
-    set_boolean("Saved", "g_SOUND", g_SOUND);
-
     return true;
 }
 
-bool ini_handler::load_settings_from_section(const std::string& section)
+bool ini_handler::load_settings_from_section(const std::string& /*section*/)
 {
-    unsigned long long temp = get_int(section, "g_MODE");
-    if (temp == 0)
-        g_MODE = MODE::non;
-    else if (temp == 1)
-        g_MODE = MODE::classic;
-    else if (temp == 2)
-        g_MODE = MODE::extreme;
-
-    g_LEVEL = static_cast<size_t>(get_int(section, "g_LEVEL"));
-    g_SCORE = static_cast<size_t>(get_int(section, "g_SCORE"));
-    g_SCORE_MAX_CLASSIC = static_cast<size_t>(get_int(section, "g_SCORE_MAX_CLASSIC"));
-    g_SCORE_MAX_EXTREME = static_cast<size_t>(get_int(section, "g_SCORE_MAX_EXTREME"));
-    g_score_in_the_end_of_level = static_cast<size_t>(get_int(section, "g_score_in_the_end_of_level"));
-    g_SOUND = get_boolean(section, "g_SOUND");
-
     return true;
 }
 

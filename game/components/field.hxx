@@ -6,7 +6,8 @@
 #include <vector>
 
 #include "engine.hxx"
-#include "../global_variables.hxx"
+#include "../config.hxx"
+#include "../game_context.hxx"
 #include "block.hxx"
 
 struct field {
@@ -34,8 +35,9 @@ struct field {
 
     field(grottans::engine* e)
         : engine{ e }
-        , width{ g_FIELD_WIDTH }
-        , height{ g_FIELD_HEIGHT }
+        , context{ nullptr }
+        , width{ GameConfig::FIELD_WIDTH }
+        , height{ GameConfig::FIELD_HEIGHT }
         , scale{ 0 }
         , f_state{ field_state::fixed }
         , f_draw_direction{ draw_direction::clockwise }
@@ -61,6 +63,8 @@ struct field {
     const field& operator=(const field&) = delete;
     field(field&&) = delete;
     field& operator=(field&&) = delete;
+
+    void set_context(GameContext& ctx) { context = &ctx; }
 
     bool init();
     void fill_clasic();
@@ -111,6 +115,7 @@ struct field {
     ///////////////////////////////////////////////////////////////////////////
 
     grottans::engine* engine;
+    GameContext* context;
 
     size_t width;
     size_t height;
