@@ -11,8 +11,9 @@ level_complete_state::~level_complete_state()
 {
     delete tex_even;
     delete tex_uneven;
-    delete block_back->v_buf;
-
+    if (block_back) {
+        delete block_back->v_buf;
+    }
     delete sound_even;
     delete sound_uneven;
 }

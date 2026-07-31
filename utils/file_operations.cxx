@@ -28,6 +28,19 @@ static std::string filename_from_path(std::string_view path)
     return std::string(path);
 }
 
+// per-user writable location for runtime files (settings/saves), so the game
+// works even when it is installed system-wide into a read-only directory
+// (e.g. deb package → /opt/WinMoBubbles). Returns "" if no user dir is available.
+static std::string user_data_path(std::string_view path)
+{
+    std::string result;
+    if (char* pref = SDL_GetPrefPath("grottans", "winmobubbles")) {
+        result = pref + filename_from_path(clean_android_path(path));
+        SDL_free(pref);
+    }
+    return result;
+}
+
 /*! \brief open and load whole file
     \param[in] path - path to file
     \param[in] mode - mode of file opening 'rb', etc.
@@ -36,26 +49,21 @@ static std::string filename_from_path(std::string_view path)
 membuf open_load_file_to_membuf(std::string_view path, const std::string& mode) 
 {
     SDL_RWops* io = nullptr;
-#ifdef __ANDROID__
-    std::string clean = clean_android_path(path);
-    // try writable directory first (for previously saved files)
-    if (char* pref = SDL_GetPrefPath("grottans", "winmobubbles")) {
-        std::string writable_path = pref + filename_from_path(clean);
-        SDL_free(pref);
+    // try per-user writable location first (for previously saved files)
+    std::string writable_path = user_data_path(path);
+    if (!writable_path.empty()) {
         io = SDL_RWFromFile(writable_path.c_str(), mode.c_str());
         if (io)
             LOGD("READ from writable: %s", writable_path.c_str());
         else
-            LOGD("READ writable MISS: %s, falling back to assets", writable_path.c_str());
+            LOGD("READ writable MISS: %s, falling back to install path", writable_path.c_str());
     }
-    // fall back to APK assets
+    // fall back to the bundled/install location
     if (!io) {
-        io = SDL_RWFromFile(clean.c_str(), mode.c_str());
-        LOGD("READ from assets: %s", clean.c_str());
+        std::string bundled_path = clean_android_path(path);
+        io = SDL_RWFromFile(bundled_path.c_str(), mode.c_str());
+        LOGD("READ from install path: %s", bundled_path.c_str());
     }
-#else
-    io = SDL_RWFromFile(path.data(), mode.c_str());
-#endif
     if (nullptr == io) {
         throw std::runtime_error("can't load file: " + std::string(path));
     }
@@ -109,23 +117,17 @@ std::stringstream filter_comments_in_membuf(membuf& data, const std::string& com
 */
 int save_file_from_sstream(const std::string& path, std::stringstream input_ss)
 {
-    std::string actual_path = path;
-#ifdef __ANDROID__
-    std::string clean = clean_android_path(path);
-    if (char* pref = SDL_GetPrefPath("grottans", "winmobubbles")) {
-        actual_path = pref + filename_from_path(clean);
-        SDL_free(pref);
-        LOGD("SAVE to: %s (from %s)", actual_path.c_str(), path.c_str());
+    std::string actual_path = user_data_path(path);
+    if (actual_path.empty()) {
+        actual_path = path;
+        LOGD("SAVE to install path (no user data dir): %s", actual_path.c_str());
     } else {
-        LOGD("SAVE FAILED: SDL_GetPrefPath returned NULL for path: %s", path.c_str());
+        LOGD("SAVE to: %s (from %s)", actual_path.c_str(), path.c_str());
     }
-#endif
 
     SDL_RWops* output = SDL_RWFromFile(actual_path.c_str(), "w");
     if(!output){
-#ifdef __ANDROID__
         LOGD("SAVE OPEN FAILED for: %s", actual_path.c_str());
-#endif
         throw std::runtime_error("Cannot open: " + path);
     }
     std::string tmp = input_ss.rdbuf()->str();
