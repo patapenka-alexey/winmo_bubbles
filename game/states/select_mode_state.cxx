@@ -15,9 +15,15 @@ select_mode_state::~select_mode_state()
     delete tex_sound_on;
     delete tex_sound_off;
     delete tex_selector;
-    delete block_back->v_buf;
-    delete block_sound->v_buf;
-    delete block_select->v_buf;
+    if (block_back) {
+        delete block_back->v_buf;
+    }
+    if (block_sound) {
+        delete block_sound->v_buf;
+    }
+    if (block_select) {
+        delete block_select->v_buf;
+    }
 
     delete sound_on;
 }
