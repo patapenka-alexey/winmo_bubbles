@@ -37,7 +37,7 @@ bool select_mode_state::init(grottans::engine* e)
 
     block_back->texture = tex_back;
     block_select->texture = tex_selector;
-    block_sound->texture = tex_sound_on;
+    block_sound->texture = g_SOUND ? tex_sound_on : tex_sound_off;
 
     /// loading vertex_buffers from files
     /// tr0-1 - for background image
@@ -82,12 +82,18 @@ void select_mode_state::sound_turn_on()
     sound_on->play(grottans::sound_buffer::properties::once);
     block_sound->texture = tex_sound_on;
     g_SOUND = true;
+    ini_handl->set_boolean("Original", "g_SOUND", g_SOUND);
+    ini_handl->set_boolean("Saved", "g_SOUND", g_SOUND);
+    ini_handl->save_settings_to_file();
 }
 
 void select_mode_state::sound_turn_off()
 {
     block_sound->texture = tex_sound_off;
     g_SOUND = false;
+    ini_handl->set_boolean("Original", "g_SOUND", g_SOUND);
+    ini_handl->set_boolean("Saved", "g_SOUND", g_SOUND);
+    ini_handl->save_settings_to_file();
 }
 
 void select_mode_state::update_selector_position(

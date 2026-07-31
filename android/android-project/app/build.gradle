@@ -7,6 +7,20 @@ else {
     apply plugin: 'com.android.library'
 }
 
+def versionFile = file("${rootDir}/../../version/version.txt")
+def versionMajor = 1
+def versionMinor = 0
+def versionPatch = 0
+if (versionFile.exists()) {
+    def text = versionFile.text
+    def major = (text =~ /VERSION_MAJOR (\d+)/)
+    def minor = (text =~ /VERSION_MINOR (\d+)/)
+    def patch = (text =~ /VERSION_PATCH (\d+)/)
+    if (major) versionMajor = Integer.parseInt(major[0][1])
+    if (minor) versionMinor = Integer.parseInt(minor[0][1])
+    if (patch) versionPatch = Integer.parseInt(patch[0][1])
+}
+
 android {
     namespace "com.grottans.winmobubbles"
     ndkVersion "27.0.12077973"
@@ -18,8 +32,8 @@ android {
         }
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 1
-        versionName "1.0"
+        versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
+        versionName "${versionMajor}.${versionMinor}.${versionPatch}"
 
         ndk {
             stl "c++_shared"
@@ -37,6 +51,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
+            signingConfig signingConfigs.debug
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
