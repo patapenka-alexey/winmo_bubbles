@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
-## [v2.1.122] - 2026-08-24
+## [v2.1.123] - 2026-08-31
 
 The release introduces the first public version of the game.
 
