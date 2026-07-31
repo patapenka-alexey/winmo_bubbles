@@ -42,34 +42,45 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > android/android-project/local.properties
           echo "ndk.dir=$ANDROID_HOME/ndk/27.0.12077973" >> android/android-project/local.properties
 
-      - name: Build APK with Gradle
-        working-directory: android/android-project
+      - name: Configure CMake build
         run: |
-          export JAVA_HOME=$JAVA_HOME
-          ./gradlew assembleRelease
+          cmake -S . -B build/android/arm64-v8a -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_HOME/ndk/27.0.12077973/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-21 \
+            -DANDROID_STL=c++_shared \
+            -DANDROID=TRUE \
+            -DBUILD_DOC_OPTION=OFF \
+            -DBUILD_INSTALLER_OPTION=ON \
+            -DJAVA_HOME=$JAVA_HOME \
+            -DANDROID_SDK_ROOT=$ANDROID_HOME
+
+      - name: Build native library
+        run: cmake --build build/android/arm64-v8a --target game --config Release --parallel
+
+      - name: Build APK
+        run: cmake --build build/android/arm64-v8a --target APK --config Release
 
       - name: Rename APK
         id: version
         run: |
-          MAJOR=$(grep VERSION_MAJOR version/version.txt | awk '{print $2}')
-          MINOR=$(grep VERSION_MINOR version/version.txt | awk '{print $2}')
-          PATCH=$(grep VERSION_PATCH version/version.txt | awk '{print $2}')
           SHORT_SHA=$(git rev-parse --short HEAD)
-          VERSION="${MAJOR}.${MINOR}.${PATCH}-${SHORT_SHA}"
-          APK_DIR="android/android-project/app/build/outputs/apk/release"
+          APK_DIR="build/android/arm64-v8a/installer/output/apk"
           APK=$(find "$APK_DIR" -name "*.apk" | head -1)
           if [ -z "$APK" ]; then
             echo "No APK found in $APK_DIR"
             exit 1
           fi
-          mv "$APK" "$APK_DIR/WinMoBubbles-${VERSION}.apk"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          VERSION=$(basename "$APK" .apk | sed -E 's/^[^0-9]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          mv "$APK" "$APK_DIR/WinMoBubbles-${VERSION}-${SHORT_SHA}.apk"
+          echo "version=${VERSION}-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: WinMoBubbles-${{ steps.version.outputs.version }}
-          path: android/android-project/app/build/outputs/apk/release/WinMoBubbles-${{ steps.version.outputs.version }}.apk
+          path: build/android/arm64-v8a/installer/output/apk/WinMoBubbles-${{ steps.version.outputs.version }}.apk
           retention-days: 3
 
       - name: Upload to GitHub Release
@@ -79,4 +90,4 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: true
         with:
-          files: android/android-project/app/build/outputs/apk/release/WinMoBubbles-${{ steps.version.outputs.version }}.apk
+          files: build/android/arm64-v8a/installer/output/apk/WinMoBubbles-${{ steps.version.outputs.version }}.apk
