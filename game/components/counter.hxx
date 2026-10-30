@@ -46,6 +46,8 @@ public:
     counter& operator=(counter&&) = delete;
 
 private:
+    size_t max_value() const;
+
     grottans::engine* engine;
 
     size_t quantity_of_digits;

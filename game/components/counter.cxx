@@ -63,20 +63,44 @@ void counter::set_vertex_buffer()
 
 void counter::set_hide_zeros(const bool& temp) { hide_zeros = temp; }
 
-void counter::set_displayed_number(const size_t& t)
+size_t counter::max_value() const
 {
-    if (is_overflow(t) == false) {
-        number_on_screen = t;
+    if (quantity_of_digits == 0) {
+        return 0;
     }
 
-    if (t == 0) {
+    size_t numeric_digits = quantity_of_digits;
+    if (m_sign == sign::sign) {
+        --numeric_digits;
+    }
+
+    size_t max = 1;
+    for (size_t i = 0; i < numeric_digits; i++) {
+        max *= 10;
+    }
+    return max - 1;
+}
+
+void counter::set_displayed_number(const size_t& t)
+{
+    if (quantity_of_digits == 0) {
+        return;
+    }
+
+    size_t value = t;
+    if (is_overflow(value)) {
+        value = max_value();
+    }
+    number_on_screen = value;
+
+    if (value == 0) {
         for (size_t i = 0; i < quantity_of_digits; i++) {
             digits[i]->set_number_and_texture(0);
         }
         return;
     }
 
-    size_t tmp = t;
+    size_t tmp = value;
     for (int i = quantity_of_digits - 1; i >= 0; i--) {
         score_numbers[i] = tmp % 10;
 
@@ -93,33 +117,7 @@ void counter::set_displayed_number(const size_t& t)
 
 bool counter::is_overflow(const size_t& t)
 {
-    bool result = false;
-    if (quantity_of_digits == 1) {
-        if (t > 9)
-            result = true;
-    }
-    if (quantity_of_digits == 2) {
-        if (t > 99)
-            result = true;
-    }
-    if (quantity_of_digits == 3) {
-        if (t > 999)
-            result = true;
-    }
-    if (quantity_of_digits == 4) {
-        if (t > 9999)
-            result = true;
-    }
-    if (quantity_of_digits == 5) {
-        if (t > 99999)
-            result = true;
-    }
-
-    if (result) {
-        std::cerr << __FILE__ << __LINE__ << "error: counter overflow (" << t << ")" << std::endl;
-        throw std::runtime_error("counter overflow");
-    }
-    return false;
+    return t > max_value();
 }
 
 void counter::draw()
