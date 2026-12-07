@@ -29,13 +29,12 @@ jobs:
           java-version: 17
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
-          api: 34
-          buildtools: 34.0.0
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Install NDK 27
-        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;27.0.12077973"
+        run: sdkmanager --install "ndk;27.0.12077973"
 
       - name: Set up local.properties
         run: |
